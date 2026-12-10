@@ -14,8 +14,8 @@ permissions:
   id-token: write
 
 concurrency:
-  group: null-room-3d-pages
-  cancel-in-progress: false
+  group: null-room-3d-pages-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   game-tests:
