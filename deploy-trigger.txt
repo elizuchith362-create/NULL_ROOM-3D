@@ -1,2 +1,2 @@
-Revalidate only changed mobile touch and embedded legacy iframe behavior.
-The run compares all unvalidated private-source changes against source-validated-sha.txt.
+Integrate AI 3D fixes: live planar mirror, separate curtain/glass interactions, natural spaced forest and correct MultiMesh transforms.
+Run only mobile interaction, mirror reflection, window interaction and window exterior smoke tests plus impacted browser specs.
