@@ -1,5 +1,5 @@
-Trigger NULL_ROOM 3D targeted smoke tests after measured forest distribution threshold correction.
+Trigger NULL ROOM 3D regression validation after browser interaction, curtain sync and foliage SVG loader fixes.
 Private source: elizuchith362-create/NULL_ROOM
 Source branch: release/3d-latest
-Validated source revision: 2e3744f7dfe4797ac74f31993007507ac3d6b5bf
-Scope: tree distribution min 18 near / 35 central, 130 trees total; woodland canopy, shrubs and grass unchanged.
+Validated source revision: 3271fb01c6dda8b029a9a3bdf8a424ac468c5de3
+Scope: runtime SVG rasterization and canopy textures; roller blind-to-glass interaction synchronization; mobile release telemetry and curtain/window browser regressions.
