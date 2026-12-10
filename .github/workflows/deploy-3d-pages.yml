@@ -44,7 +44,7 @@ jobs:
           ref: release/3d-latest
           token: ${{ secrets.NULL_ROOM_SOURCE_READ_TOKEN }}
           path: source
-          fetch-depth: 2
+          fetch-depth: 0
 
       - name: Classify changed files
         id: scope
@@ -77,14 +77,19 @@ jobs:
             FULL_GODOT=true
             FULL_BROWSER=true
           else
-            BASE="$(git rev-parse HEAD^ 2>/dev/null || true)"
-            if [ -z "$BASE" ]; then
+            BASE_FILE="../source-validated-sha.txt"
+            BASE=""
+            if [ -s "$BASE_FILE" ]; then
+              BASE="$(tr -d '\r\n' < "$BASE_FILE")"
+            fi
+            if [ -z "$BASE" ] || ! git cat-file -e "${BASE}^{commit}" 2>/dev/null; then
+              echo "No prior successful source revision is recorded; use full validation."
               GODOT_CHECKS=true
               FULL_GODOT=true
               FULL_BROWSER=true
             else
               CHANGED="$(git diff --name-only "$BASE" HEAD)"
-              echo "Changed private-source files:"
+              echo "Changes since the last successfully validated private-source commit ($BASE):"
               printf '%s\n' "$CHANGED"
               while IFS= read -r path; do
                 [ -n "$path" ] || continue
@@ -104,11 +109,11 @@ jobs:
                     test_name="${test_name%.gd}"
                     add_unique GODOT_TESTS "$test_name"
                     ;;
-                  tests/game/*.spec.js)
-                    add_unique BROWSER_SPECS "$path"
-                    ;;
                   tests/game/title-screen.spec.js|index.html|title-background.webp)
                     TITLE_BROWSER=true
+                    ;;
+                  tests/game/*.spec.js)
+                    add_unique BROWSER_SPECS "$path"
                     ;;
                   scripts/harden_godot_web_touch.py)
                     add_unique BROWSER_SPECS tests/game/live-gameplay.spec.js
@@ -422,6 +427,20 @@ jobs:
         working-directory: source
         run: npx playwright test tests/game/title-screen.spec.js
 
+      - name: Capture private source revision used by successful tests
+        if: success()
+        working-directory: source
+        run: git rev-parse HEAD > ../source-validation-sha.txt
+
+      - name: Upload successful source revision marker
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: null-room-source-validation-marker
+          path: source-validation-sha.txt
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Upload validated Godot Web build for deployment
         if: success()
         uses: actions/upload-artifact@v4
@@ -450,6 +469,10 @@ jobs:
     needs: game-tests
     if: needs.game-tests.result == 'success' && github.ref_name == 'release/3d-latest'
     runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -457,11 +480,23 @@ jobs:
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
+      - name: Checkout deployment controller for validation marker
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          path: controller
+
       - name: Download the exact tested Web export
         uses: actions/download-artifact@v4
         with:
           name: null-room-validated-web-build
           path: site
+
+      - name: Download successful source revision marker
+        uses: actions/download-artifact@v4
+        with:
+          name: null-room-source-validation-marker
+          path: source-validation
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
@@ -471,3 +506,20 @@ jobs:
       - name: Deploy GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Record the last successfully tested private-source revision
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s source-validation/source-validation-sha.txt
+          cp source-validation/source-validation-sha.txt controller/source-validated-sha.txt
+          cd controller
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add source-validated-sha.txt
+          if git diff --cached --quiet; then
+            echo "Validated source marker is already current."
+          else
+            git commit -m "chore: record validated NULL_ROOM source revision"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
