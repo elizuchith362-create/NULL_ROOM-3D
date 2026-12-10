@@ -135,7 +135,7 @@ jobs:
                     test_name="${test_name%.gd}"
                     add_unique GODOT_TESTS "$test_name"
                     ;;
-                  tests/game/title-screen.spec.js|index.html|title-background.webp|.github/workflows/title_screen.gd|.github/workflows/title_screen.tscn)
+                  tests/game/title-screen.spec.js|index.html|title-background.webp|.github/workflows/title_screen.gd|.github/workflows/title_screen.tscn|.github/workflows/export_presets.cfg)
                     TITLE_BROWSER=true
                     ;;
                   .github/workflows/export_presets.cfg)
@@ -191,7 +191,44 @@ jobs:
                     GODOT_CHECKS=true
                     add_unique GODOT_TESTS window_exterior_smoke
                     ;;
-                  .github/workflows/assets/*|.github/workflows/Audio/*|.github/workflows/*.glb|.github/workflows/*.gltf|.github/workflows/*.obj|.github/workflows/*.mtl|.github/workflows/*.png|.github/workflows/*.jpg|.github/workflows/*.jpeg|.github/workflows/*.webp|.github/workflows/*.svg|.github/workflows/*.wav|.github/workflows/*.ogg|.github/workflows/*.mp3|.github/workflows/*.ttf|.github/workflows/*.otf|.github/workflows/*.import|.github/workflows/*.res|assets/*)
+                  .github/workflows/assets/characters/*)
+                    GODOT_CHECKS=true
+                    add_unique GODOT_TESTS player_character_smoke
+                    ;;
+                  .github/workflows/assets/bed/*)
+                    GODOT_CHECKS=true
+                    add_unique GODOT_TESTS imported_furniture_smoke
+                    add_unique GODOT_TESTS imported_bedroom_furniture_smoke
+                    add_unique BROWSER_SPECS tests/game/live-gameplay.spec.js
+                    ;;
+                  .github/workflows/assets/furniture/vintage_computer_set*.glb)
+                    GODOT_CHECKS=true
+                    add_unique GODOT_TESTS imported_furniture_smoke
+                    add_unique GODOT_TESTS imported_bedroom_furniture_smoke
+                    add_unique GODOT_TESTS crt_screen_smoke
+                    add_unique BROWSER_SPECS tests/game/main-world-interactions.spec.js
+                    ;;
+                  .github/workflows/assets/furniture/desk_chair_set*.glb)
+                    GODOT_CHECKS=true
+                    add_unique GODOT_TESTS imported_furniture_smoke
+                    add_unique GODOT_TESTS imported_bedroom_furniture_smoke
+                    add_unique BROWSER_SPECS tests/game/main-world-interactions.spec.js
+                    ;;
+                  .github/workflows/assets/furniture/full_length_mirror*.glb)
+                    GODOT_CHECKS=true
+                    add_unique GODOT_TESTS imported_furniture_smoke
+                    add_unique GODOT_TESTS mirror_reflection_smoke
+                    ;;
+                  .github/workflows/assets/furniture/*)
+                    GODOT_CHECKS=true
+                    add_unique GODOT_TESTS imported_furniture_smoke
+                    add_unique GODOT_TESTS imported_bedroom_furniture_smoke
+                    ;;
+                  .github/workflows/Audio/*)
+                    GODOT_CHECKS=true
+                    add_unique GODOT_TESTS audio_footstep_smoke
+                    ;;
+                  .github/workflows/assets/*|.github/workflows/*.glb|.github/workflows/*.gltf|.github/workflows/*.obj|.github/workflows/*.mtl|.github/workflows/*.png|.github/workflows/*.jpg|.github/workflows/*.jpeg|.github/workflows/*.webp|.github/workflows/*.svg|.github/workflows/*.wav|.github/workflows/*.ogg|.github/workflows/*.mp3|.github/workflows/*.ttf|.github/workflows/*.otf|.github/workflows/*.import|.github/workflows/*.res|assets/*)
                     GODOT_CHECKS=true
                     FULL_GODOT=true
                     ;;
@@ -261,6 +298,40 @@ jobs:
                   .github/workflows/window_exterior.gd|.github/workflows/assets/window_exterior/*)
                     GODOT_CHECKS=true
                     add_unique GODOT_TESTS window_exterior_smoke
+                    ;;
+                  .github/workflows/assets/characters/*)
+                    GODOT_CHECKS=true
+                    add_unique GODOT_TESTS player_character_smoke
+                    ;;
+                  .github/workflows/assets/bed/*)
+                    GODOT_CHECKS=true
+                    add_unique GODOT_TESTS imported_furniture_smoke
+                    add_unique GODOT_TESTS imported_bedroom_furniture_smoke
+                    ;;
+                  .github/workflows/assets/furniture/vintage_computer_set*.glb)
+                    GODOT_CHECKS=true
+                    add_unique GODOT_TESTS imported_furniture_smoke
+                    add_unique GODOT_TESTS imported_bedroom_furniture_smoke
+                    add_unique GODOT_TESTS crt_screen_smoke
+                    ;;
+                  .github/workflows/assets/furniture/desk_chair_set*.glb)
+                    GODOT_CHECKS=true
+                    add_unique GODOT_TESTS imported_furniture_smoke
+                    add_unique GODOT_TESTS imported_bedroom_furniture_smoke
+                    ;;
+                  .github/workflows/assets/furniture/full_length_mirror*.glb)
+                    GODOT_CHECKS=true
+                    add_unique GODOT_TESTS imported_furniture_smoke
+                    add_unique GODOT_TESTS mirror_reflection_smoke
+                    ;;
+                  .github/workflows/assets/furniture/*)
+                    GODOT_CHECKS=true
+                    add_unique GODOT_TESTS imported_furniture_smoke
+                    add_unique GODOT_TESTS imported_bedroom_furniture_smoke
+                    ;;
+                  .github/workflows/Audio/*)
+                    GODOT_CHECKS=true
+                    add_unique GODOT_TESTS audio_footstep_smoke
                     ;;
                   .github/workflows/tests/godot/*.gd)
                     GODOT_CHECKS=true
