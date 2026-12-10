@@ -1,5 +1,7 @@
-Trigger NULL ROOM 3D regression validation after browser interaction, curtain sync and foliage SVG loader fixes.
+Trigger NULL ROOM 3D regression validation after selective integration of public main.
 Private source: elizuchith362-create/NULL_ROOM
 Source branch: release/3d-latest
-Validated source revision: 3271fb01c6dda8b029a9a3bdf8a424ac468c5de3
-Scope: runtime SVG rasterization and canopy textures; roller blind-to-glass interaction synchronization; mobile release telemetry and curtain/window browser regressions.
+Validated source revision: 6e382cdae75169aa663712a7599a7b8b45a80c57
+Public upstream: elizuchith362-create/NULL_ROOM-public
+Public main revision: afc7cf0029d52e5db52154c5d8ef0810c1278933
+Scope: low-poly leaf crowns and softer grass; 130 trees, 260 shrubs, 145 understory, 10500 grass; 12 mm wardrobe center seam, 24 mm outer reveals and 18 mm front recess; high-resolution curtain folds; Windows 98 computer desktop; 32 px mobile tap-vs-drag guard; preserve projective mirror, live CRT, pane/curtain hitboxes and touch-release recovery.
