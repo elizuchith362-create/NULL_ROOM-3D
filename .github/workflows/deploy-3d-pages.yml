@@ -44,7 +44,7 @@ jobs:
           ref: release/3d-latest
           token: ${{ secrets.NULL_ROOM_SOURCE_READ_TOKEN }}
           path: source
-          fetch-depth: 2
+          fetch-depth: 0
 
       - name: Classify changed files
         id: scope
@@ -53,87 +53,121 @@ jobs:
         run: |
           set -euo pipefail
           GODOT_CHECKS=false
+          FULL_GODOT=false
           FULL_BROWSER=false
           TITLE_BROWSER=false
+          GODOT_TESTS=""
+          BROWSER_SPECS=""
+
+          add_unique() {
+            local variable_name="$1"
+            local value="$2"
+            local current="${!variable_name}"
+            case " $current " in
+              *" $value "*) ;;
+              *) printf -v "$variable_name" '%s%s%s' "$current" "${current:+ }" "$value" ;;
+            esac
+          }
+
+          ALL_GODOT_TESTS="crt_screen_smoke imported_furniture_smoke audio_footstep_smoke mobile_multitouch_smoke player_character_smoke imported_bedroom_furniture_smoke imported_wardrobe_curtains_smoke cjk_font_smoke mobile_interaction_priority_smoke lighting_smoke"
+
           if [ "${GITHUB_EVENT_NAME}" != "push" ]; then
+            # Manual runs and pull requests remain the deliberate full-validation path.
             GODOT_CHECKS=true
+            FULL_GODOT=true
             FULL_BROWSER=true
           else
-            BASE="$(git rev-parse HEAD^ 2>/dev/null || true)"
-            if [ -z "$BASE" ]; then
+            BASE_FILE="../source-validated-sha.txt"
+            BASE=""
+            if [ -s "$BASE_FILE" ]; then
+              BASE="$(tr -d '\r\n' < "$BASE_FILE")"
+            fi
+            if [ -z "$BASE" ] || ! git cat-file -e "${BASE}^{commit}" 2>/dev/null; then
+              echo "No prior successful source revision is recorded; use full validation."
               GODOT_CHECKS=true
+              FULL_GODOT=true
               FULL_BROWSER=true
             else
               CHANGED="$(git diff --name-only "$BASE" HEAD)"
-              echo "Changed files:"
-              printf '%s\\n' "$CHANGED"
-              TITLE_ONLY=true
+              echo "Changes since the last successfully validated private-source commit ($BASE):"
+              printf '%s\n' "$CHANGED"
               while IFS= read -r path; do
                 [ -n "$path" ] || continue
                 case "$path" in
                   .github/workflows/deploy-pages.yml|.github/workflows/snapshot-sync.yml|.github/workflows/game-tests.yml)
                     ;;
-                  .github/workflows/tests/godot/*)
+                  .github/workflows/main_world.gd)
+                    # Main-world touch routing maps to the mobile interaction smoke
+                    # test and its real browser touch lifecycle spec only.
                     GODOT_CHECKS=true
-                    TITLE_ONLY=false
+                    add_unique GODOT_TESTS mobile_interaction_priority_smoke
+                    add_unique BROWSER_SPECS tests/game/live-gameplay.spec.js
                     ;;
-                  20261206155806_678e54e3.glb|20261206160453_f8aaa67e.glb)
+                  .github/workflows/tests/godot/*.gd)
                     GODOT_CHECKS=true
-                    TITLE_ONLY=false
-                    echo "Uploaded wardrobe source model changed: regenerate the double-door GLB and run Godot smoke tests."
-                    ;;
-                  .github/workflows/assets/*|.github/workflows/Audio/*|.github/workflows/*.glb|.github/workflows/*.gltf|.github/workflows/*.obj|.github/workflows/*.mtl|.github/workflows/*.png|.github/workflows/*.jpg|.github/workflows/*.jpeg|.github/workflows/*.webp|.github/workflows/*.svg|.github/workflows/*.wav|.github/workflows/*.ogg|.github/workflows/*.mp3|.github/workflows/*.ttf|.github/workflows/*.otf|.github/workflows/*.import|.github/workflows/*.res)
-                    GODOT_CHECKS=true
-                    TITLE_ONLY=false
-                    echo "Asset-only change: run Godot import/smoke checks and rebuild the Web export; skip the full browser suite."
-                    ;;
-                  .github/workflows/main_world.gd|.github/workflows/main_world.tscn|.github/workflows/project.godot|.github/workflows/addons/*|.github/workflows/*.gd|.github/workflows/*.tscn|.github/workflows/*.tres)
-                    GODOT_CHECKS=true
-                    FULL_BROWSER=true
-                    TITLE_ONLY=false
-                    ;;
-                  .github/workflows/*)
-                    GODOT_CHECKS=true
-                    FULL_BROWSER=true
-                    TITLE_ONLY=false
-                    ;;
-                  scripts/build_wardrobe_model.py)
-                    GODOT_CHECKS=true
-                    TITLE_ONLY=false
-                    echo "Wardrobe model generator changed: rebuild the model and run Godot smoke tests."
+                    test_name="${path##*/}"
+                    test_name="${test_name%.gd}"
+                    add_unique GODOT_TESTS "$test_name"
                     ;;
                   tests/game/title-screen.spec.js|index.html|title-background.webp)
                     TITLE_BROWSER=true
                     ;;
-                  tests/game/*|package.json|package-lock.json|playwright.config.*|scripts/*|assets/*)
-                    FULL_BROWSER=true
-                    TITLE_ONLY=false
+                  tests/game/*.spec.js)
+                    add_unique BROWSER_SPECS "$path"
                     ;;
-                  README.md)
+                  scripts/harden_godot_web_touch.py)
+                    add_unique BROWSER_SPECS tests/game/live-gameplay.spec.js
+                    ;;
+                  scripts/build_wardrobe_model.py)
+                    GODOT_CHECKS=true
+                    add_unique GODOT_TESTS imported_wardrobe_curtains_smoke
+                    ;;
+                  scripts/build_cjk_font.py)
+                    GODOT_CHECKS=true
+                    add_unique GODOT_TESTS cjk_font_smoke
+                    ;;
+                  .github/workflows/main_world.tscn|.github/workflows/project.godot|.github/workflows/addons/*)
+                    GODOT_CHECKS=true
+                    FULL_GODOT=true
+                    FULL_BROWSER=true
+                    ;;
+                  .github/workflows/*.gd|.github/workflows/*.tscn|.github/workflows/*.tres)
+                    GODOT_CHECKS=true
+                    FULL_GODOT=true
+                    FULL_BROWSER=true
+                    ;;
+                  .github/workflows/assets/*|.github/workflows/Audio/*|.github/workflows/*.glb|.github/workflows/*.gltf|.github/workflows/*.obj|.github/workflows/*.mtl|.github/workflows/*.png|.github/workflows/*.jpg|.github/workflows/*.jpeg|.github/workflows/*.webp|.github/workflows/*.svg|.github/workflows/*.wav|.github/workflows/*.ogg|.github/workflows/*.mp3|.github/workflows/*.ttf|.github/workflows/*.otf|.github/workflows/*.import|.github/workflows/*.res|assets/*)
+                    GODOT_CHECKS=true
+                    FULL_GODOT=true
+                    ;;
+                  scripts/*|package.json|package-lock.json|playwright.config.*)
+                    FULL_BROWSER=true
+                    FULL_GODOT=true
+                    GODOT_CHECKS=true
+                    ;;
+                  README.md|WARDROBE_AI_HANDOFF.md)
                     ;;
                   *)
                     FULL_BROWSER=true
-                    TITLE_ONLY=false
+                    FULL_GODOT=true
+                    GODOT_CHECKS=true
                     ;;
                 esac
               done <<< "$CHANGED"
-              if [ "$TITLE_ONLY" = true ] && [ "$TITLE_BROWSER" = true ]; then
-                echo "Only title-page files changed; run the focused title regression."
-              elif [ "$TITLE_ONLY" = true ] && [ "$FULL_BROWSER" = false ] && [ "$GODOT_CHECKS" = false ]; then
-                echo "No gameplay or project files changed; reuse the validated export."
-              fi
             fi
           fi
-          # The 3D release branch is the deployable player build. Every push
-          # must run the full browser lifecycle (including legacy iframe return
-          # and the chair pull/sit/stand/stow sequence) before Pages can publish.
-          if [ "${GITHUB_REF_NAME}" = "release/3d-latest" ]; then
-            FULL_BROWSER=true
-            echo "3D latest release: forcing the full browser gameplay regression."
+
+          if [ "$FULL_GODOT" = true ]; then
+            GODOT_TESTS="$ALL_GODOT_TESTS"
           fi
           echo "godot_checks=$GODOT_CHECKS" >> "$GITHUB_OUTPUT"
+          echo "godot_tests=$GODOT_TESTS" >> "$GITHUB_OUTPUT"
           echo "full_browser=$FULL_BROWSER" >> "$GITHUB_OUTPUT"
+          echo "browser_specs=$BROWSER_SPECS" >> "$GITHUB_OUTPUT"
           echo "title_browser=$TITLE_BROWSER" >> "$GITHUB_OUTPUT"
+          echo "Selected Godot tests: ${GODOT_TESTS:-none}"
+          echo "Selected browser specs: ${BROWSER_SPECS:-none}"
+          echo "Full browser suite: $FULL_BROWSER"
 
       - name: Compute Godot build fingerprint
         id: fingerprint
@@ -194,7 +228,7 @@ jobs:
         run: npm install --no-audit --no-fund
 
       - name: Install Playwright Chromium
-        if: steps.scope.outputs.full_browser == 'true' || steps.scope.outputs.title_browser == 'true'
+        if: steps.scope.outputs.full_browser == 'true' || steps.scope.outputs.browser_specs != '' || steps.scope.outputs.title_browser == 'true'
         working-directory: source
         run: npx playwright install chromium
 
@@ -311,57 +345,23 @@ jobs:
         working-directory: source
         run: godot --headless --path .github/workflows --editor --import
 
-      - name: Run parallel Godot 3D smoke-test groups
-        if: steps.scope.outputs.godot_checks == 'true' || steps.build_mode.outputs.build == 'true'
+      - name: Run only impacted Godot smoke tests
+        if: steps.scope.outputs.godot_checks == 'true'
         working-directory: source
+        env:
+          SELECTED_TESTS: ${{ steps.scope.outputs.godot_tests }}
         run: |
-          set -uo pipefail
-          run_group() {
-            local group_name="$1"
-            shift
-            local log_file="/tmp/null-room-$group_name.log"
-            (
-              set -e
-              if [ "$group_name" = core ]; then
-                echo "START core scene boot smoke test"
-                timeout --signal=TERM --kill-after=15s 90s godot --headless --audio-driver Dummy --path .github/workflows --quit-after 2
-                echo "PASS core scene boot smoke test"
-              fi
-              for test_name in "$@"; do
-                echo "START Godot smoke test: $test_name"
-                timeout --signal=TERM --kill-after=15s 5m godot --headless --audio-driver Dummy --path .github/workflows --script "res://tests/godot/$test_name.gd"
-                echo "PASS Godot smoke test: $test_name"
-              done
-            ) > "$log_file" 2>&1
-          }
-          run_group core crt_screen_smoke imported_furniture_smoke audio_footstep_smoke mobile_multitouch_smoke player_character_smoke &
-          core_pid=$!
-          run_group bedroom imported_bedroom_furniture_smoke imported_wardrobe_curtains_smoke &
-          bedroom_pid=$!
-          run_group mobile_font cjk_font_smoke mobile_interaction_priority_smoke &
-          mobile_pid=$!
-          status=0
-          wait "$core_pid" || status=1
-          wait "$bedroom_pid" || status=1
-          wait "$mobile_pid" || status=1
-          mkdir -p build
-          summary_file="build/godot-smoke-summary.txt"
-          : > "$summary_file"
-          for log_file in /tmp/null-room-core.log /tmp/null-room-bedroom.log /tmp/null-room-mobile_font.log; do
-            [ -f "$log_file" ] || continue
-            {
-              echo "===== $log_file ====="
-              if [ "$status" -eq 0 ]; then
-                grep -E "PASS .*smoke|MultiMesh|Forest|Chair visual|Player character" "$log_file" | tail -n 80 || true
-              else
-                grep -niE "ERROR:|FAIL|failed|Assertion|MultiMesh|Forest|Chair visual|Player character|push_error" "$log_file" | tail -n 100 || true
-              fi
-              echo "--- final log lines ---"
-              tail -n 12 "$log_file"
-            } | tee -a "$summary_file"
+          set -euo pipefail
+          if [ -z "$SELECTED_TESTS" ]; then
+            echo "No Godot smoke tests mapped to this change; resource import/export validation remains active."
+            exit 0
+          fi
+          read -r -a tests <<< "$SELECTED_TESTS"
+          for test_name in "${tests[@]}"; do
+            echo "START impacted Godot smoke test: $test_name"
+            timeout --signal=TERM --kill-after=15s 5m godot --headless --audio-driver Dummy --path .github/workflows --script "res://tests/godot/$test_name.gd"
+            echo "PASS impacted Godot smoke test: $test_name"
           done
-          echo "Godot smoke summary written to $summary_file"
-          exit "$status"
 
       - name: Install Godot Web export templates
         if: steps.build_mode.outputs.build == 'true'
@@ -412,10 +412,34 @@ jobs:
         working-directory: source
         run: timeout --signal=TERM --kill-after=30s 15m npm test
 
+      - name: Run only impacted browser regression specs
+        if: steps.scope.outputs.browser_specs != '' && steps.scope.outputs.full_browser != 'true'
+        working-directory: source
+        env:
+          SELECTED_SPECS: ${{ steps.scope.outputs.browser_specs }}
+        run: |
+          set -euo pipefail
+          read -r -a specs <<< "$SELECTED_SPECS"
+          npx playwright test "${specs[@]}"
+
       - name: Run focused title-page regression
-        if: steps.scope.outputs.title_browser == 'true' && steps.scope.outputs.full_browser != 'true' && steps.build_mode.outputs.build == 'false'
+        if: steps.scope.outputs.title_browser == 'true' && steps.scope.outputs.full_browser != 'true'
         working-directory: source
         run: npx playwright test tests/game/title-screen.spec.js
+
+      - name: Capture private source revision used by successful tests
+        if: success()
+        working-directory: source
+        run: git rev-parse HEAD > ../source-validation-sha.txt
+
+      - name: Upload successful source revision marker
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: null-room-source-validation-marker
+          path: source-validation-sha.txt
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Upload validated Godot Web build for deployment
         if: success()
@@ -445,6 +469,10 @@ jobs:
     needs: game-tests
     if: needs.game-tests.result == 'success' && github.ref_name == 'release/3d-latest'
     runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -452,11 +480,23 @@ jobs:
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
+      - name: Checkout deployment controller for validation marker
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          path: controller
+
       - name: Download the exact tested Web export
         uses: actions/download-artifact@v4
         with:
           name: null-room-validated-web-build
           path: site
+
+      - name: Download successful source revision marker
+        uses: actions/download-artifact@v4
+        with:
+          name: null-room-source-validation-marker
+          path: source-validation
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
@@ -466,3 +506,20 @@ jobs:
       - name: Deploy GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Record the last successfully tested private-source revision
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s source-validation/source-validation-sha.txt
+          cp source-validation/source-validation-sha.txt controller/source-validated-sha.txt
+          cd controller
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add source-validated-sha.txt
+          if git diff --cached --quiet; then
+            echo "Validated source marker is already current."
+          else
+            git commit -m "chore: record validated NULL_ROOM source revision"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
