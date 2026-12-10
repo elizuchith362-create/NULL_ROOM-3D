@@ -209,6 +209,8 @@ jobs:
           echo "Selected Godot tests: ${GODOT_TESTS:-none}"
           echo "Selected browser specs: ${BROWSER_SPECS:-none}"
           echo "Full browser suite: $FULL_BROWSER"
+          echo "Focused export launch smoke: $EXPORT_BROWSER"
+          echo "Focused title regression: $TITLE_BROWSER"
 
       - name: Compute Godot build fingerprint
         id: fingerprint
@@ -267,6 +269,11 @@ jobs:
         if: steps.node_cache.outputs.cache-hit != 'true'
         working-directory: source
         run: npm install --no-audit --no-fund
+
+      - name: Validate Playwright test collection
+        if: steps.scope.outputs.full_browser == 'true' || steps.scope.outputs.browser_specs != '' || steps.scope.outputs.title_browser == 'true' || steps.scope.outputs.export_browser == 'true'
+        working-directory: source
+        run: npx playwright test --list
 
       - name: Install Playwright Chromium
         if: steps.scope.outputs.full_browser == 'true' || steps.scope.outputs.browser_specs != '' || steps.scope.outputs.title_browser == 'true' || steps.scope.outputs.export_browser == 'true'
