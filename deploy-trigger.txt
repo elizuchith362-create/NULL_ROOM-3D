@@ -1,7 +1,7 @@
-Trigger NULL ROOM 3D regression validation after selective integration of public main.
+Trigger NULL ROOM 3D regression validation after refining the public-main integration.
 Private source: elizuchith362-create/NULL_ROOM
 Source branch: release/3d-latest
-Validated source revision: 6e382cdae75169aa663712a7599a7b8b45a80c57
+Validated source revision: 5cad3356f7f6db5d28e541b521e84bd9d4358aad
 Public upstream: elizuchith362-create/NULL_ROOM-public
 Public main revision: afc7cf0029d52e5db52154c5d8ef0810c1278933
-Scope: low-poly leaf crowns and softer grass; 130 trees, 260 shrubs, 145 understory, 10500 grass; 12 mm wardrobe center seam, 24 mm outer reveals and 18 mm front recess; high-resolution curtain folds; Windows 98 computer desktop; 32 px mobile tap-vs-drag guard; preserve projective mirror, live CRT, pane/curtain hitboxes and touch-release recovery.
+Follow-up: adopt public CRT desktop smoke, CJK fallback and mobile deadzone tests; replace obsolete billboard assertions with low-poly canopy checks; align wardrobe source GLB generation front clearance to 18 mm, matching runtime fitting.
