@@ -4,4 +4,4 @@ Source branch: release/3d-latest
 Validated source revision: fe32d8c419809b1f983f8d3690ab85152d45f810
 Public upstream: elizuchith362-create/NULL_ROOM-public
 Public main revision: afc7cf0029d52e5db52154c5d8ef0810c1278933
-Follow-up: CI audit and scoped regression update. Run only the changed world/host/wardrobe Godot smoke tests plus the related mobile gameplay, computer iframe and main-world Playwright specs. Curtain commands now have verified acknowledgements; wardrobe command acknowledgement and tween/pause telemetry are added to diagnose its independent-door animation. Removed duplicate footstep assertions from furniture smoke, retaining audio_footstep_smoke as the single owner. Export cache fingerprint excludes test files and unrelated CI tooling.
+Follow-up: Use the last known job-producing workflow definition to validate source fe32d8c; scope for this baseline may be broader. Wardrobe acknowledgement/tween/pause telemetry is included to diagnose the remaining integrated wardrobe animation issue. Duplicate footstep assertions removed from furniture smoke; dedicated audio smoke retained.
