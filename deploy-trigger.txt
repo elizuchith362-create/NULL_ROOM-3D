@@ -1,6 +1,6 @@
-Trigger targeted NULL ROOM 3D validation after the computer-seat E2E acknowledgement fix.
+Trigger targeted NULL ROOM 3D validation after replacing indexed computer-seat Tween tracks with full-vector tracks.
 Private source: elizuchith362-create/NULL_ROOM
 Source branch: release/3d-latest
-Updated private source commit: 37778831d4b7509224a367b202dd430d5e558791
-Changes: E2E open-computer now waits for the real seated state and reports chair/seat/tween diagnostics on timeout; matching main-world browser assertion validates the completed acknowledgement.
-Purpose: run only impacted Godot smoke and main-world/live-gameplay browser regressions, reuse unchanged computer iframe and existing validated Web export where the classifier/cache permits. Publish only after game-tests pass.
+Updated private source commit: aadda557a7990e32305f12d0ab7daa74f7eb46ba
+Previous run 48581006817 confirmed chair pull completed, seat marker and collision were valid, but the player sit Tween remained running in phase=sitting. Updated sit animation to tween complete Vector3 properties and extended timeout diagnostics with Tween elapsed/speed, Engine.time_scale and current player/camera positions. Matching E2E command waits for the real seated state.
+Purpose: run only impacted Godot smoke and main-world/live-gameplay browser regressions; publish only after game-tests pass.
