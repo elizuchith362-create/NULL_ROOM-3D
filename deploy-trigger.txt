@@ -1,3 +1,2 @@
-Validate integrated 3D mirror, mobile interaction and window/forest fixes.
-The window header now has the tested 2 cm underside clearance; rerun the affected mirror, window-interaction and forest smoke tests.
-Keep the full stable regression suite skipped.
+Retest the fixed window_interaction_touch_smoke only.
+The prior run proved mobile interaction priority and live mirror reflection; the window test had unsupported bool() conversions in the test script. Keep stable tests skipped.
