@@ -1,2 +1,3 @@
-Integrate AI 3D fixes: live planar mirror, separate curtain/glass interactions, natural spaced forest and correct MultiMesh transforms.
-Run only mobile interaction, mirror reflection, window interaction and window exterior smoke tests plus impacted browser specs.
+Revalidate the integrated 3D mirror, curtain/window, natural forest and mobile interaction changes.
+The mobile interaction smoke now covers fresh-reticle priority and the validated one-frame prompt fallback.
+Run only mapped Godot smoke tests and impacted browser specs.
