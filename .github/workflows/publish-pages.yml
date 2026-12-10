@@ -150,16 +150,15 @@ jobs:
           html_path = root / "index.html"
           html = html_path.read_text(encoding="utf-8")
           for filename in ("nullroom_godot_host.js", "furniture-editor.js"):
-              pattern = re.compile(
-                  r"<script\\s+src=[\"']godot/" + re.escape(filename)
-                  + r"(?:\\?v=[^\"']*)?[\"']></script>"
-              )
-              html, count = pattern.subn(
-                  '<script src="godot/' + filename + '?v=' + build_id + '"></script>',
-                  html,
-                  count=1,
-              )
-              if count != 1:
+              old_script = '<script src="godot/' + filename + '"></script>'
+              new_script = '<script src="godot/' + filename + '?v=' + build_id + '"></script>'
+              old_single = "<script src='godot/" + filename + "'></script>"
+              new_single = "<script src='godot/" + filename + "?v=" + build_id + "'></script>"
+              if old_script in html:
+                  html = html.replace(old_script, new_script, 1)
+              elif old_single in html:
+                  html = html.replace(old_single, new_single, 1)
+              else:
                   raise SystemExit("Could not version title-shell script: " + filename)
           marker = '<meta name="nullroom-build" content="' + build_id + '">'
           if '<meta name="nullroom-build"' in html:
