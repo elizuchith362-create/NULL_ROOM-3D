@@ -1,7 +1,7 @@
 Trigger NULL ROOM 3D regression validation after refining the public-main integration.
 Private source: elizuchith362-create/NULL_ROOM
 Source branch: release/3d-latest
-Validated source revision: 845e0ea5f21deb467eb7632b78514c9cf8e016ea
+Validated source revision: 208e235ee1dcb787266e837c19981b1de4fdc1aa
 Public upstream: elizuchith362-create/NULL_ROOM-public
 Public main revision: afc7cf0029d52e5db52154c5d8ef0810c1278933
-Follow-up: Wait for the next fresh Godot telemetry snapshot after the centre-ray aim command; the aim acknowledgement can precede the next UI presentation pass, so browser regression verifies the contextual interaction button is actually visible before tapping it.
+Follow-up: Recheck the second curtain interaction after glass inspection; assert its command acknowledgement targets CurtainInteraction and increments the blind toggle before separately checking the lowering tween, with failure telemetry.
