@@ -93,8 +93,26 @@ jobs:
             }
           done
 
-          echo "=== Verify Godot Web runtime assets ==="
-          for asset in index.js index.wasm index.pck; do
+          echo "=== Verify Godot Web manifest and runtime assets ==="
+          status="$(curl --silent --show-error --connect-timeout 10 --max-time 40 \
+            --output /tmp/null-room-build.json --write-out '%{http_code}' \
+            "${GODOT_URL}/null-room-build.json?pages_probe=${probe}")"
+          echo "godot/null-room-build.json: HTTP ${status}"
+          [ "${status}" = "200" ]
+          status="$(curl --silent --show-error --head --output /dev/null \
+            --write-out '%{http_code}' --connect-timeout 10 --max-time 40 \
+            "${GODOT_URL}/furniture-editor.js?pages_probe=${probe}" 2>/dev/null || true)"
+          echo "godot/furniture-editor.js: HTTP ${status:-no response}"
+          [ "${status}" = "200" ]
+          mapfile -t runtime_assets < <(python3 - <<'PY'
+          import json
+          from pathlib import Path
+          manifest = json.loads(Path('/tmp/null-room-build.json').read_text())
+          for key in ('javascript', 'webassembly', 'main_pack', 'audio_worklet', 'audio_position_worklet'):
+              print(manifest[key])
+          PY
+          )
+          for asset in "${runtime_assets[@]}"; do
             status="$(curl --silent --show-error --head --output /dev/null \
               --write-out '%{http_code}' --connect-timeout 10 --max-time 40 \
               "${GODOT_URL}/${asset}?pages_probe=${probe}" 2>/dev/null || true)"
@@ -105,4 +123,4 @@ jobs:
             }
           done
 
-          echo "PASS: project root serves the actual title shell; Godot runs only from the nested iframe path."
+          echo "PASS: title shell, nested versioned Godot runtime, editor helper and account entry are live."
