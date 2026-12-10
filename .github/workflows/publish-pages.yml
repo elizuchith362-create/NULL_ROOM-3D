@@ -169,7 +169,7 @@ jobs:
                   count=1,
               )
           elif "</head>" in html:
-              html = html.replace("</head>", marker + "\\n</head>", 1)
+              html = html.replace("</head>", marker + chr(10) + "</head>", 1)
           else:
               raise SystemExit("Title shell has no closing head tag")
           html_path.write_text(html, encoding="utf-8")
