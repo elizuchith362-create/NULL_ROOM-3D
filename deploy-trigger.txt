@@ -1,7 +1,7 @@
 Trigger NULL ROOM 3D regression validation after refining the public-main integration.
 Private source: elizuchith362-create/NULL_ROOM
 Source branch: release/3d-latest
-Validated source revision: 1ea4c4a096997186c9acb02516d86afe53c17897
+Validated source revision: da8db9912d52f2d357fb56ac76d75a99ab9115a5
 Public upstream: elizuchith362-create/NULL_ROOM-public
 Public main revision: afc7cf0029d52e5db52154c5d8ef0810c1278933
-Follow-up: keep the full production forest density (130 trees, 260 shrubs, 145 understory, 10,500 grass tufts) while the explicit browser E2E flag selects a lighter 48-tree/90-shrub/56-understory/900-grass exterior and disables shadow maps; preserve live mirror camera matrices without secondary mirror rendering; reduce E2E telemetry to 0.5 s; disable Playwright screenshot/video/trace capture in CI to avoid SwiftShader ReadPixels stalls; smoke-test both production and E2E exterior profiles.
+Follow-up: preserve full production forest density and test-only low-cost vegetation/shadow/mirror settings; treat duplicate pointercancel+touchend as one valid completed joystick release when input is neutral; E2E interact now finishes the production centre-ray/range/occlusion resolver after synchronized physics frames and returns the actual target/toggle state in its acknowledgement; browser tests assert the CurtainInteraction acknowledgement and log state if the tween fails.
