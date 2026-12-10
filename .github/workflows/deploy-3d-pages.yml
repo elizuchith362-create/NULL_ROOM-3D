@@ -22,9 +22,6 @@ jobs:
     if: github.repository == 'elizuchith362-create/NULL_ROOM-3D'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
-    environment:
-      name: null-room-pages
-      url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
       - name: Checkout deployment controller
@@ -836,10 +833,6 @@ jobs:
         with:
           path: source/build/godot/
 
-      - name: Deploy the tested 3D Web build
-        if: success() && github.ref_name == 'release/3d-latest'
-        id: deployment
-        uses: actions/deploy-pages@v4
 
       - name: Record the last successfully tested private-source revision
         if: success() && github.ref_name == 'release/3d-latest'
