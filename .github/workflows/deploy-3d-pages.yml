@@ -601,7 +601,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: source/build/browser-validation/computer-iframe-launch.ok
-          key: browser-computer-iframe-${{ steps.fingerprint.outputs.value }}-${{ hashFiles('source/dark_ruins_v4.html', 'source/godot/nullroom_godot_host.js', 'source/.github/workflows/main_world.gd', 'source/tests/game/computer-iframe-launch.spec.js', 'source/index.html') }}
+          key: browser-computer-iframe-${{ hashFiles('source/dark_ruins_v4.html', 'source/godot/nullroom_godot_host.js', 'source/tests/game/computer-iframe-launch.spec.js', 'source/index.html') }}
 
       - name: Run impacted computer iframe regression
         if: steps.scope.outputs.full_browser != 'true' && contains(steps.scope.outputs.browser_specs, 'tests/game/computer-iframe-launch.spec.js') && steps.browser_cache_computer.outputs.cache-hit != 'true'
@@ -615,13 +615,20 @@ jobs:
           mkdir -p build/browser-validation
           : > build/browser-validation/computer-iframe-launch.ok
 
+      - name: Save passing computer iframe regression immediately
+        if: success() && steps.scope.outputs.full_browser != 'true' && contains(steps.scope.outputs.browser_specs, 'tests/game/computer-iframe-launch.spec.js') && steps.browser_cache_computer.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: source/build/browser-validation/computer-iframe-launch.ok
+          key: browser-computer-iframe-${{ hashFiles('source/dark_ruins_v4.html', 'source/godot/nullroom_godot_host.js', 'source/tests/game/computer-iframe-launch.spec.js', 'source/index.html') }}
+
       - name: Restore main world interaction regression watermark
         id: browser_cache_main_world
         if: steps.scope.outputs.full_browser != 'true' && contains(steps.scope.outputs.browser_specs, 'tests/game/main-world-interactions.spec.js')
         uses: actions/cache@v4
         with:
           path: source/build/browser-validation/main-world-interactions.ok
-          key: browser-main-world-${{ steps.fingerprint.outputs.value }}-${{ hashFiles('source/.github/workflows/main_world.gd', 'source/.github/workflows/main_world.tscn', 'source/.github/workflows/WardrobeDoorController.gd', 'source/.github/workflows/window_exterior.gd', 'source/.github/workflows/assets/**', 'source/dark_ruins_v4.html', 'source/godot/nullroom_godot_host.js', 'source/tests/game/main-world-interactions.spec.js', 'source/index.html') }}
+          key: browser-main-world-${{ hashFiles('source/.github/workflows/main_world.gd', 'source/.github/workflows/main_world.tscn', 'source/.github/workflows/WardrobeDoorController.gd', 'source/.github/workflows/assets/**', '!source/.github/workflows/assets/window_exterior/**', 'source/dark_ruins_v4.html', 'source/godot/nullroom_godot_host.js', 'source/tests/game/main-world-interactions.spec.js', 'source/index.html') }}
 
       - name: Run impacted main world interaction regression
         if: steps.scope.outputs.full_browser != 'true' && contains(steps.scope.outputs.browser_specs, 'tests/game/main-world-interactions.spec.js') && steps.browser_cache_main_world.outputs.cache-hit != 'true'
@@ -635,13 +642,20 @@ jobs:
           mkdir -p build/browser-validation
           : > build/browser-validation/main-world-interactions.ok
 
+      - name: Save passing main world interaction regression immediately
+        if: success() && steps.scope.outputs.full_browser != 'true' && contains(steps.scope.outputs.browser_specs, 'tests/game/main-world-interactions.spec.js') && steps.browser_cache_main_world.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: source/build/browser-validation/main-world-interactions.ok
+          key: browser-main-world-${{ hashFiles('source/.github/workflows/main_world.gd', 'source/.github/workflows/main_world.tscn', 'source/.github/workflows/WardrobeDoorController.gd', 'source/.github/workflows/assets/**', '!source/.github/workflows/assets/window_exterior/**', 'source/dark_ruins_v4.html', 'source/godot/nullroom_godot_host.js', 'source/tests/game/main-world-interactions.spec.js', 'source/index.html') }}
+
       - name: Restore live gameplay regression watermark
         id: browser_cache_live
         if: steps.scope.outputs.full_browser != 'true' && contains(steps.scope.outputs.browser_specs, 'tests/game/live-gameplay.spec.js')
         uses: actions/cache@v4
         with:
           path: source/build/browser-validation/live-gameplay.ok
-          key: browser-live-gameplay-${{ steps.fingerprint.outputs.value }}-${{ hashFiles('source/.github/workflows/main_world.gd', 'source/.github/workflows/main_world.tscn', 'source/tests/game/live-gameplay.spec.js', 'source/godot/nullroom_godot_host.js') }}
+          key: browser-live-gameplay-${{ hashFiles('source/.github/workflows/main_world.gd', 'source/.github/workflows/main_world.tscn', 'source/.github/workflows/PlayerCharacter.gd', 'source/.github/workflows/assets/**', '!source/.github/workflows/assets/window_exterior/**', 'source/.github/workflows/export_presets.cfg', 'source/scripts/harden_godot_web_touch.py', 'source/tests/game/live-gameplay.spec.js', 'source/godot/nullroom_godot_host.js') }}
 
       - name: Seed unchanged live gameplay result from prior successful run
         id: seed_live
@@ -675,6 +689,13 @@ jobs:
         run: |
           mkdir -p build/browser-validation
           : > build/browser-validation/live-gameplay.ok
+
+      - name: Save passing live gameplay regression immediately
+        if: success() && steps.scope.outputs.full_browser != 'true' && contains(steps.scope.outputs.browser_specs, 'tests/game/live-gameplay.spec.js') && steps.browser_cache_live.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: source/build/browser-validation/live-gameplay.ok
+          key: browser-live-gameplay-${{ hashFiles('source/.github/workflows/main_world.gd', 'source/.github/workflows/main_world.tscn', 'source/.github/workflows/PlayerCharacter.gd', 'source/.github/workflows/assets/**', '!source/.github/workflows/assets/window_exterior/**', 'source/.github/workflows/export_presets.cfg', 'source/scripts/harden_godot_web_touch.py', 'source/tests/game/live-gameplay.spec.js', 'source/godot/nullroom_godot_host.js') }}
 
       - name: Run focused title-page regression
         if: steps.scope.outputs.title_browser == 'true' && steps.scope.outputs.full_browser != 'true'
