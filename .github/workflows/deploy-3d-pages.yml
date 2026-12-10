@@ -593,15 +593,67 @@ jobs:
         working-directory: source
         run: timeout --signal=TERM --kill-after=30s 15m npm test
 
-      - name: Run only impacted browser regression specs
-        if: steps.scope.outputs.browser_specs != '' && steps.scope.outputs.full_browser != 'true'
+      # Cache each successful spec independently. A later failure in a different
+      # spec must not cause already-passing, unchanged browser tests to run again.
+      - name: Restore computer iframe regression watermark
+        id: browser_cache_computer
+        if: steps.scope.outputs.full_browser != 'true' && contains(steps.scope.outputs.browser_specs, 'tests/game/computer-iframe-launch.spec.js')
+        uses: actions/cache@v4
+        with:
+          path: source/build/browser-validation/computer-iframe-launch.ok
+          key: browser-computer-iframe-${{ steps.fingerprint.outputs.value }}-${{ hashFiles('source/dark_ruins_v4.html', 'source/godot/nullroom_godot_host.js', 'source/.github/workflows/main_world.gd', 'source/tests/game/computer-iframe-launch.spec.js', 'source/index.html') }}
+
+      - name: Run impacted computer iframe regression
+        if: steps.scope.outputs.full_browser != 'true' && contains(steps.scope.outputs.browser_specs, 'tests/game/computer-iframe-launch.spec.js') && steps.browser_cache_computer.outputs.cache-hit != 'true'
         working-directory: source
-        env:
-          SELECTED_SPECS: ${{ steps.scope.outputs.browser_specs }}
+        run: npx playwright test tests/game/computer-iframe-launch.spec.js
+
+      - name: Record passing computer iframe regression
+        if: success() && steps.scope.outputs.full_browser != 'true' && contains(steps.scope.outputs.browser_specs, 'tests/game/computer-iframe-launch.spec.js') && steps.browser_cache_computer.outputs.cache-hit != 'true'
+        working-directory: source
         run: |
-          set -euo pipefail
-          read -r -a specs <<< "$SELECTED_SPECS"
-          npx playwright test "${specs[@]}"
+          mkdir -p build/browser-validation
+          : > build/browser-validation/computer-iframe-launch.ok
+
+      - name: Restore main world interaction regression watermark
+        id: browser_cache_main_world
+        if: steps.scope.outputs.full_browser != 'true' && contains(steps.scope.outputs.browser_specs, 'tests/game/main-world-interactions.spec.js')
+        uses: actions/cache@v4
+        with:
+          path: source/build/browser-validation/main-world-interactions.ok
+          key: browser-main-world-${{ steps.fingerprint.outputs.value }}-${{ hashFiles('source/.github/workflows/main_world.gd', 'source/.github/workflows/main_world.tscn', 'source/.github/workflows/WardrobeDoorController.gd', 'source/.github/workflows/window_exterior.gd', 'source/.github/workflows/assets/**', 'source/dark_ruins_v4.html', 'source/godot/nullroom_godot_host.js', 'source/tests/game/main-world-interactions.spec.js', 'source/index.html') }}
+
+      - name: Run impacted main world interaction regression
+        if: steps.scope.outputs.full_browser != 'true' && contains(steps.scope.outputs.browser_specs, 'tests/game/main-world-interactions.spec.js') && steps.browser_cache_main_world.outputs.cache-hit != 'true'
+        working-directory: source
+        run: npx playwright test tests/game/main-world-interactions.spec.js
+
+      - name: Record passing main world interaction regression
+        if: success() && steps.scope.outputs.full_browser != 'true' && contains(steps.scope.outputs.browser_specs, 'tests/game/main-world-interactions.spec.js') && steps.browser_cache_main_world.outputs.cache-hit != 'true'
+        working-directory: source
+        run: |
+          mkdir -p build/browser-validation
+          : > build/browser-validation/main-world-interactions.ok
+
+      - name: Restore live gameplay regression watermark
+        id: browser_cache_live
+        if: steps.scope.outputs.full_browser != 'true' && contains(steps.scope.outputs.browser_specs, 'tests/game/live-gameplay.spec.js')
+        uses: actions/cache@v4
+        with:
+          path: source/build/browser-validation/live-gameplay.ok
+          key: browser-live-gameplay-${{ steps.fingerprint.outputs.value }}-${{ hashFiles('source/.github/workflows/main_world.gd', 'source/.github/workflows/main_world.tscn', 'source/.github/workflows/PlayerCharacter.gd', 'source/tests/game/live-gameplay.spec.js', 'source/godot/nullroom_godot_host.js') }}
+
+      - name: Run impacted live gameplay regression
+        if: steps.scope.outputs.full_browser != 'true' && contains(steps.scope.outputs.browser_specs, 'tests/game/live-gameplay.spec.js') && steps.browser_cache_live.outputs.cache-hit != 'true'
+        working-directory: source
+        run: npx playwright test tests/game/live-gameplay.spec.js
+
+      - name: Record passing live gameplay regression
+        if: success() && steps.scope.outputs.full_browser != 'true' && contains(steps.scope.outputs.browser_specs, 'tests/game/live-gameplay.spec.js') && steps.browser_cache_live.outputs.cache-hit != 'true'
+        working-directory: source
+        run: |
+          mkdir -p build/browser-validation
+          : > build/browser-validation/live-gameplay.ok
 
       - name: Run focused title-page regression
         if: steps.scope.outputs.title_browser == 'true' && steps.scope.outputs.full_browser != 'true'
