@@ -199,15 +199,17 @@ jobs:
                     # The local web server controls routing, asset delivery and browser boot.
                     FULL_BROWSER=true
                     ;;
-                  scripts/optimize_godot_web_assets.py|scripts/validate_godot_web_export.py)
-                    # Export tooling changes need a fresh packaged build and focused launch checks.
+                  scripts/build_render_godot_web.sh|scripts/optimize_godot_web_assets.py|scripts/validate_godot_web_export.py|scripts/package_web_playtest.py)
+                    # Web packaging changes need a fresh packaged build and focused launch checks.
                     EXPORT_BROWSER=true
                     ;;
-                  package.json|package-lock.json|playwright.config.*)
-                    FULL_BROWSER=true
+                  scripts/android-device-agent.sh|scripts/codespaces-*|scripts/export-android-debug.sh|scripts/install-android-export-env.sh|scripts/install-godot-ci.sh|scripts/install-godot-web-ci.sh|scripts/publish-ci-report.js|scripts/publish-codespaces-files.sh|scripts/run-ci-command.sh)
+                    # Development, Android and reporting helpers do not alter the shipped 3D game.
                     ;;
-                  scripts/*)
-                    # Remaining scripts are tooling/CI helpers; they do not alter the shipped scene.
+                  package.json|package-lock.json|playwright.config.*|scripts/*)
+                    # Dependency, test-runner or unclassified script changes get browser coverage,
+                    # but do not force unrelated Godot smoke tests.
+                    FULL_BROWSER=true
                     ;;
                   README.md|WARDROBE_AI_HANDOFF.md)
                     ;;
