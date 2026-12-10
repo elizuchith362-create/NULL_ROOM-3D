@@ -23,7 +23,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     environment:
-      name: github-pages
+      name: null-room-pages
       url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
