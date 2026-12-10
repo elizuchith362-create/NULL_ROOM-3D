@@ -379,11 +379,22 @@ jobs:
             exit 0
           fi
           read -r -a tests <<< "$SELECTED_TESTS"
+          failed_tests=()
           for test_name in "${tests[@]}"; do
             echo "START impacted Godot smoke test: $test_name"
-            timeout --signal=TERM --kill-after=15s 5m godot --headless --audio-driver Dummy --path .github/workflows --script "res://tests/godot/$test_name.gd"
-            echo "PASS impacted Godot smoke test: $test_name"
+            if timeout --signal=TERM --kill-after=15s 5m godot --headless --audio-driver Dummy --path .github/workflows --script "res://tests/godot/$test_name.gd"; then
+              echo "PASS impacted Godot smoke test: $test_name"
+            else
+              test_status=$?
+              echo "::error::Impacted Godot smoke test failed ($test_status): $test_name"
+              failed_tests+=("$test_name")
+            fi
           done
+          if (("${#failed_tests[@]}")); then
+            printf 'Failed impacted Godot smoke tests: %s\\n' "${failed_tests[*]}"
+            exit 1
+          fi
+          echo "All ${#tests[@]} impacted Godot smoke tests passed."
 
       - name: Install Godot Web export templates
         if: steps.build_mode.outputs.build == 'true'
