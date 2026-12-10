@@ -46,6 +46,10 @@ jobs:
           path: source
           fetch-depth: 0
 
+      - name: Prepare supplied dialogue UI package and regressions
+        working-directory: source
+        run: python3 scripts/prepare_dialogue_ci.py
+
       - name: Classify changed files
         id: scope
         shell: bash
@@ -70,7 +74,7 @@ jobs:
             esac
           }
 
-          ALL_GODOT_TESTS="crt_screen_smoke imported_furniture_smoke audio_footstep_smoke mobile_multitouch_smoke player_character_smoke imported_bedroom_furniture_smoke imported_wardrobe_curtains_smoke cjk_font_smoke mobile_interaction_priority_smoke lighting_smoke mirror_reflection_smoke window_interaction_touch_smoke window_exterior_smoke"
+          ALL_GODOT_TESTS="crt_screen_smoke dialogue_ui_smoke floor_planks_smoke imported_furniture_smoke audio_footstep_smoke mobile_multitouch_smoke player_character_smoke imported_bedroom_furniture_smoke imported_wardrobe_curtains_smoke cjk_font_smoke mobile_interaction_priority_smoke lighting_smoke mirror_reflection_smoke window_interaction_touch_smoke window_exterior_night_smoke"
 
           if [ "${GITHUB_EVENT_NAME}" != "push" ]; then
             # Manual runs and pull requests remain the deliberate full-validation path.
@@ -98,26 +102,36 @@ jobs:
                   .github/workflows/deploy-pages.yml|.github/workflows/snapshot-sync.yml|.github/workflows/game-tests.yml)
                     ;;
                   .github/workflows/main_world.gd)
-                    # Main-world updates include touch routing, mirror projection,
-                    # independent curtain/glass targets and interaction queueing.
+                    # Main-world changes touch dialogue, furniture, audio, lighting,
+                    # floor geometry, mirror/window interaction and exterior visuals.
                     GODOT_CHECKS=true
+                    add_unique GODOT_TESTS dialogue_ui_smoke
+                    add_unique GODOT_TESTS audio_footstep_smoke
+                    add_unique GODOT_TESTS floor_planks_smoke
+                    add_unique GODOT_TESTS imported_bedroom_furniture_smoke
+                    add_unique GODOT_TESTS imported_wardrobe_curtains_smoke
                     add_unique GODOT_TESTS mobile_interaction_priority_smoke
                     add_unique GODOT_TESTS mirror_reflection_smoke
+                    add_unique GODOT_TESTS lighting_smoke
                     add_unique GODOT_TESTS window_interaction_touch_smoke
+                    add_unique GODOT_TESTS window_exterior_night_smoke
                     add_unique BROWSER_SPECS tests/game/live-gameplay.spec.js
                     add_unique BROWSER_SPECS tests/game/main-world-interactions.spec.js
+                    add_unique BROWSER_SPECS tests/game/bedroom-visual-regressions.spec.js
                     ;;
                   .github/workflows/main_world.tscn)
-                    # Scene updates cover the mirror probe and the adjusted window aperture.
+                    # Scene updates cover floor PBR, lighting, mirror and window geometry.
                     GODOT_CHECKS=true
+                    add_unique GODOT_TESTS floor_planks_smoke
+                    add_unique GODOT_TESTS lighting_smoke
                     add_unique GODOT_TESTS mirror_reflection_smoke
                     add_unique GODOT_TESTS window_interaction_touch_smoke
-                    add_unique GODOT_TESTS window_exterior_smoke
+                    add_unique GODOT_TESTS window_exterior_night_smoke
                     ;;
                   .github/workflows/window_exterior.gd)
-                    # Forest geometry and MultiMesh buffer contract have their own smoke test.
+                    # Forest geometry, connected crowns and night lighting have their own smoke test.
                     GODOT_CHECKS=true
-                    add_unique GODOT_TESTS window_exterior_smoke
+                    add_unique GODOT_TESTS window_exterior_night_smoke
                     ;;
                   .github/workflows/tests/godot/*.gd)
                     GODOT_CHECKS=true
@@ -317,6 +331,11 @@ jobs:
           fi
           PYTHONPATH=build/model-tools python3 scripts/build_wardrobe_model.py
 
+      - name: Prepare lossless dialogue UI WebP textures
+        if: steps.build_mode.outputs.build == 'true'
+        working-directory: source
+        run: PYTHONPATH=build/model-tools python3 scripts/prepare_dialogue_webp_assets.py
+
       - name: Downscale large loose PBR textures for Web export
         if: steps.build_mode.outputs.build == 'true'
         working-directory: source
@@ -428,17 +447,31 @@ jobs:
         working-directory: source
         run: python3 scripts/validate_godot_web_export.py
 
-      - name: Verify reused Godot Web export
+      - name: Verify reused versioned Godot Web export
         if: steps.build_mode.outputs.build == 'false'
         working-directory: source
         run: |
           set -euo pipefail
-          for file in index.html index.js index.wasm index.pck; do
-            test -s "build/godot/$file" || {
-              echo "::error::Cached export is missing $file."
-              exit 1
-            }
-          done
+          test -s build/godot/index.html
+          test -s build/godot/null-room-build.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("build/godot")
+          manifest = json.loads((root / "null-room-build.json").read_text())
+          required = (
+              manifest["javascript"],
+              manifest["webassembly"],
+              manifest["main_pack"],
+              manifest["audio_worklet"],
+              manifest["audio_position_worklet"],
+          )
+          for filename in required:
+              path = root / filename
+              if not path.is_file() or path.stat().st_size == 0:
+                  raise SystemExit(f"Cached versioned Godot export is missing {filename}")
+          print("Cached versioned Godot HTML, JS, WASM, PCK and both audio worklets are present.")
+          PY
 
       - name: Run full browser gameplay regression
         if: steps.scope.outputs.full_browser == 'true'
