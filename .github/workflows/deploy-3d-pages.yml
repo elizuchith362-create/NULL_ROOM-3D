@@ -307,7 +307,7 @@ jobs:
           FINGERPRINT="$(
             {
               printf '%s\\n' "null-room-web-asset-pipeline-v2"
-              git ls-tree HEAD:.github/workflows | grep -v 'game-tests.yml' | grep -v 'deploy-pages.yml' | grep -v 'snapshot-sync.yml' || true
+              git ls-tree -r HEAD:.github/workflows | awk -F '\t' '$2 !~ /^tests\// && $2 != "game-tests.yml" && $2 != "deploy-pages.yml" && $2 != "snapshot-sync.yml"' || true
               git ls-tree HEAD:scripts 2>/dev/null || true
               git ls-tree HEAD:assets 2>/dev/null || true
               git ls-tree HEAD -- 20261206155806_678e54e3.glb 20261206160453_f8aaa67e.glb || true
@@ -509,7 +509,7 @@ jobs:
           echo "All ${#tests[@]} impacted Godot smoke tests passed."
 
       - name: Persist independently validated Godot source revision
-        if: success()
+        if: success() && steps.scope.outputs.godot_checks == 'true'
         shell: bash
         run: |
           set -euo pipefail
