@@ -116,11 +116,13 @@ jobs:
                     add_unique BROWSER_SPECS tests/game/main-world-interactions.spec.js
                     ;;
                   .github/workflows/main_world.tscn)
-                    # Scene updates cover the mirror probe and the adjusted window aperture.
+                    # Scene edits can change real reticle hits and mobile gameplay as well as geometry.
                     GODOT_CHECKS=true
                     add_unique GODOT_TESTS mirror_reflection_smoke
                     add_unique GODOT_TESTS window_interaction_touch_smoke
                     add_unique GODOT_TESTS window_exterior_smoke
+                    add_unique BROWSER_SPECS tests/game/main-world-interactions.spec.js
+                    add_unique BROWSER_SPECS tests/game/live-gameplay.spec.js
                     ;;
                   .github/workflows/window_exterior.gd)
                     # Forest geometry and MultiMesh buffer contract have their own smoke test.
@@ -133,7 +135,7 @@ jobs:
                     test_name="${test_name%.gd}"
                     add_unique GODOT_TESTS "$test_name"
                     ;;
-                  tests/game/title-screen.spec.js|index.html|title-background.webp)
+                  tests/game/title-screen.spec.js|index.html|title-background.webp|.github/workflows/title_screen.gd|.github/workflows/title_screen.tscn)
                     TITLE_BROWSER=true
                     ;;
                   .github/workflows/export_presets.cfg)
@@ -163,15 +165,21 @@ jobs:
                     GODOT_CHECKS=true
                     WARDROBE_MODEL=true
                     add_unique GODOT_TESTS imported_wardrobe_curtains_smoke
+                    add_unique BROWSER_SPECS tests/game/main-world-interactions.spec.js
                     ;;
                   scripts/build_cjk_font.py)
                     GODOT_CHECKS=true
                     add_unique GODOT_TESTS cjk_font_smoke
                     ;;
-                  .github/workflows/project.godot|.github/workflows/addons/*)
+                  .github/workflows/project.godot)
                     GODOT_CHECKS=true
                     FULL_GODOT=true
                     FULL_BROWSER=true
+                    ;;
+                  .github/workflows/addons/*)
+                    # Editor-side modeling plugins require Godot validation, not a full browser playthrough.
+                    GODOT_CHECKS=true
+                    FULL_GODOT=true
                     ;;
                   .github/workflows/*.gd|.github/workflows/*.tscn|.github/workflows/*.tres)
                     GODOT_CHECKS=true
@@ -187,10 +195,19 @@ jobs:
                     GODOT_CHECKS=true
                     FULL_GODOT=true
                     ;;
-                  scripts/*|package.json|package-lock.json|playwright.config.*)
+                  scripts/serve-godot-web.js)
+                    # The local web server controls routing, asset delivery and browser boot.
                     FULL_BROWSER=true
-                    FULL_GODOT=true
-                    GODOT_CHECKS=true
+                    ;;
+                  scripts/optimize_godot_web_assets.py|scripts/validate_godot_web_export.py)
+                    # Export tooling changes need a fresh packaged build and focused launch checks.
+                    EXPORT_BROWSER=true
+                    ;;
+                  package.json|package-lock.json|playwright.config.*)
+                    FULL_BROWSER=true
+                    ;;
+                  scripts/*)
+                    # Remaining scripts are tooling/CI helpers; they do not alter the shipped scene.
                     ;;
                   README.md|WARDROBE_AI_HANDOFF.md)
                     ;;
