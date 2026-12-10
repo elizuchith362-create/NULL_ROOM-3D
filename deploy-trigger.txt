@@ -4,4 +4,4 @@ Source branch: release/3d-latest
 Validated source revision: 33f6c129481e1dd93e96d5e4ed00e271d300c6aa
 Public upstream: elizuchith362-create/NULL_ROOM-public
 Public main revision: afc7cf0029d52e5db52154c5d8ef0810c1278933
-Follow-up: Audit-scoped rerun after adding Escape/stand/chair-stow command acknowledgement and phase/position diagnostics. Run only changed world/host/test specs and related Godot smoke tests; keep the full browser suite skipped. Curtains and wardrobe interaction have already been confirmed successful; this run targets the final stand-before-stow completion state.
+Follow-up: audit and de-duplicate smoke ownership; forest layout/density now has one dedicated exterior smoke, unused static Playwright spec removed, Godot pass watermark separated from browser release watermark. Add Escape/stand/stow acknowledgement diagnostics and validate the remaining return-flow failure.
