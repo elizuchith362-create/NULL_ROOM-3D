@@ -1,2 +1,5 @@
-Retest the fixed window_interaction_touch_smoke only.
-The prior run proved mobile interaction priority and live mirror reflection; the window test had unsupported bool() conversions in the test script. Keep stable tests skipped.
+Trigger dedicated NULL_ROOM 3D validation after selective forest-impostor merge.
+Private source: elizuchith362-create/NULL_ROOM
+Source branch: release/3d-latest
+Validated source revision: bd1465123aaaa276fb7bb1971bd2e08c1ea6a30f
+Scope: window exterior forest billboards, atlas assets, and density-preserving smoke coverage.
