@@ -96,12 +96,26 @@ jobs:
           # The Pages root must be the real HTML title/menu shell. The Godot
           # Web export belongs underneath /godot/ and is loaded by that shell
           # in a same-origin iframe.
-          for file in index.html index.js index.wasm index.pck; do
-            test -s "godot-export/$file" || {
-              echo "::error::Validated Godot export is missing $file."
-              exit 1
-            }
-          done
+          test -s godot-export/index.html
+          test -s godot-export/null-room-build.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("godot-export")
+          manifest = json.loads((root / "null-room-build.json").read_text())
+          required = (
+              manifest["javascript"],
+              manifest["webassembly"],
+              manifest["main_pack"],
+              manifest["audio_worklet"],
+              manifest["audio_position_worklet"],
+          )
+          for filename in required:
+              path = root / filename
+              if not path.is_file() or path.stat().st_size == 0:
+                  raise SystemExit(f"Validated Godot export is missing {filename}")
+          print("Validated versioned Godot JS/WASM/PCK and both audio worklets.")
+          PY
 
           cp -a godot-export/. site/godot/
           for file in \
@@ -121,7 +135,9 @@ jobs:
           done
 
           test -s source/godot/nullroom_godot_host.js
+          test -s source/godot/furniture-editor.js
           cp source/godot/nullroom_godot_host.js site/godot/nullroom_godot_host.js
+          cp source/godot/furniture-editor.js site/godot/furniture-editor.js
           touch site/.nojekyll
 
           # Fail closed if the title shell and Godot iframe paths drift apart.
@@ -133,8 +149,8 @@ jobs:
             index.html title-background.webp dark_ruins_v4.html \
             bedroom_scene.png bedroom_scene_lights_off.png \
             hallway_scene.png kitchen_scene.png kitchen_fridge_open.png \
-            godot/index.html godot/index.js godot/index.wasm godot/index.pck \
-            godot/nullroom_godot_host.js; do
+            godot/index.html godot/null-room-build.json godot/nullroom_godot_host.js \
+            godot/furniture-editor.js; do
             test -s "site/$file" || {
               echo "::error::Assembled Pages site is missing $file."
               exit 1
