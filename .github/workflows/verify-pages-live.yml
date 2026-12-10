@@ -29,46 +29,63 @@ jobs:
     timeout-minutes: 8
 
     steps:
-      - name: Inspect live Pages response body, headers and assets
+      - name: Verify both canonical project entry URLs and inspect the root URL
         shell: bash
         env:
           SITE_URL: https://elizuchith362-create.github.io/NULL_ROOM-3D
+          USER_ROOT_URL: https://elizuchith362-create.github.io
         run: |
           set -euo pipefail
 
-          echo "=== Fetch actual directory page ==="
-          curl --location --silent --show-error \
+          probe="${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          for page in "/" "/index.html"; do
+            echo "=== GET project page: ${SITE_URL}${page} ==="
+            body="/tmp/null-room-pages-$(echo "${page}" | tr '/.' '__').html"
+            status="$(curl --location --silent --show-error \
+              --connect-timeout 10 --max-time 40 \
+              --header 'Cache-Control: no-cache' \
+              --dump-header /tmp/null-room-pages-headers.txt \
+              --output "${body}" \
+              --write-out '%{http_code}' \
+              "${SITE_URL}${page}?pages_probe=${probe}")"
+            echo "HTTP=${status}"
+            echo "FINAL_URL=$(grep -i '^:status' /tmp/null-room-pages-headers.txt | tail -n 1 || true)"
+            sed -n '1,20p' /tmp/null-room-pages-headers.txt
+            grep -Eio '<title>[^<]{0,180}</title>|There isn.t a GitHub Pages site here|Page not found|NULL ROOM|Godot Engine' "${body}" | head -n 20 || true
+
+            if [ "${status}" != "200" ]; then
+              echo "::error::Project page ${page} returned HTTP ${status}."
+              exit 1
+            fi
+            if grep -Eiq "There isn't a GitHub Pages site here|Page not found" "${body}"; then
+              echo "::error::GitHub Pages returned its 404 template for ${page}."
+              exit 1
+            fi
+            if ! grep -Eiq '<title>NULL_ROOM_Godot</title>' "${body}"; then
+              echo "::error::Project page ${page} did not return the expected NULL_ROOM_Godot HTML."
+              exit 1
+            fi
+          done
+
+          echo "=== Diagnose the user-root URL sent earlier ==="
+          root_status="$(curl --location --silent --show-error \
             --connect-timeout 10 --max-time 40 \
-            --dump-header /tmp/null-room-pages-headers.txt \
-            --output /tmp/null-room-pages-body.html \
-            --write-out 'HTTP=%{http_code}\nFINAL_URL=%{url_effective}\nCONTENT_TYPE=%{content_type}\nBYTES=%{size_download}\n' \
-            "${SITE_URL}/"
-
-          echo "=== Response headers ==="
-          sed -n '1,30p' /tmp/null-room-pages-headers.txt
-          echo "=== HTML title and distinctive markers ==="
-          grep -Eio '<title>[^<]{0,180}</title>|There isn.t a GitHub Pages site here|Page not found|NULL ROOM|Godot Engine' /tmp/null-room-pages-body.html | head -n 20 || true
-          echo "=== First 1800 response bytes ==="
-          head -c 1800 /tmp/null-room-pages-body.html || true
-          echo
-          echo "=== Verify this is not GitHub's Pages 404 template ==="
-          if grep -Eiq "There isn't a GitHub Pages site here|Page not found" /tmp/null-room-pages-body.html; then
-            echo "::error::GitHub Pages returned its own 404 HTML despite the reported HTTP status."
-            exit 1
+            --output /tmp/null-room-user-root.html \
+            --write-out '%{http_code}' \
+            "${USER_ROOT_URL}/index.html?pages_probe=${probe}")"
+          echo "USER_ROOT_URL=${USER_ROOT_URL}/index.html"
+          echo "USER_ROOT_HTTP=${root_status}"
+          if [ "${root_status}" = "404" ]; then
+            echo "NOTE: The account-root Pages site is not provisioned; the NULL_ROOM-3D project path above is the correct site."
           fi
 
-          if ! grep -Eiq 'Godot Engine|godot|NULL ROOM|<canvas' /tmp/null-room-pages-body.html; then
-            echo "::error::HTTP response is not recognizably the NULL ROOM/Godot site."
-            exit 1
-          fi
-
-          echo "=== Check exported game assets ==="
-          for asset in index.html index.js index.wasm index.pck; do
+          echo "=== Check exported game assets with cache-busting URLs ==="
+          for asset in index.js index.wasm index.pck; do
             status="$(curl --location --silent --show-error --head --output /dev/null \
               --write-out '%{http_code}' --connect-timeout 10 --max-time 40 \
-              "${SITE_URL}/${asset}" 2>/dev/null || true)"
+              "${SITE_URL}/${asset}?pages_probe=${probe}" 2>/dev/null || true)"
             echo "${asset}: HTTP ${status:-no response}"
-            [ "$status" = "200" ] || {
+            [ "${status}" = "200" ] || {
               echo "::error::Required asset is not reachable: ${asset}"
               exit 1
             }
