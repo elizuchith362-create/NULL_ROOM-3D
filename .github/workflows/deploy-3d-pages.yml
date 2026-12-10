@@ -277,6 +277,9 @@ jobs:
                     GODOT_CHECKS=true
                     add_unique GODOT_TESTS cjk_font_smoke
                     ;;
+                  .github/workflows/title_screen.gd|.github/workflows/title_screen.tscn)
+                    # Title UI changes are validated by the title-page browser suite.
+                    ;;
                   .github/workflows/project.godot|.github/workflows/addons/*|.github/workflows/*.gd|.github/workflows/*.tscn|.github/workflows/*.tres)
                     GODOT_CHECKS=true
                     FULL_GODOT=true
@@ -285,11 +288,14 @@ jobs:
                     GODOT_CHECKS=true
                     FULL_GODOT=true
                     ;;
-                  scripts/*|package.json|package-lock.json)
+                  scripts/harden_godot_web_touch.py|scripts/serve-godot-web.js|scripts/build_render_godot_web.sh|scripts/optimize_godot_web_assets.py|scripts/validate_godot_web_export.py|scripts/package_web_playtest.py|scripts/android-device-agent.sh|scripts/codespaces-*|scripts/export-android-debug.sh|scripts/install-android-export-env.sh|scripts/install-godot-ci.sh|scripts/install-godot-web-ci.sh|scripts/publish-ci-report.js|scripts/publish-codespaces-files.sh|scripts/run-ci-command.sh|package.json|package-lock.json|playwright.config.*)
+                    # Browser tooling and build helpers are not Godot scene changes.
+                    ;;
+                  scripts/*)
                     GODOT_CHECKS=true
                     FULL_GODOT=true
                     ;;
-                  README.md|WARDROBE_AI_HANDOFF.md|godot/*|dark_ruins_v4.html|index.html|tests/game/*|playwright.config.*)
+                  README.md|WARDROBE_AI_HANDOFF.md|godot/*|dark_ruins_v4.html|index.html|tests/game/*)
                     ;;
                   *)
                     GODOT_CHECKS=true
