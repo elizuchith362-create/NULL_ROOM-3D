@@ -151,8 +151,8 @@ jobs:
           html = html_path.read_text(encoding="utf-8")
           for filename in ("nullroom_godot_host.js", "furniture-editor.js"):
               pattern = re.compile(
-                  r'<script\\s+src=(["\\'])godot/' + re.escape(filename)
-                  + r'(?:\\?v=[^"\\']*)?\\1></script>'
+                  r"<script\\s+src=[\"']godot/" + re.escape(filename)
+                  + r"(?:\\?v=[^\"']*)?[\"']></script>"
               )
               html, count = pattern.subn(
                   '<script src="godot/' + filename + '?v=' + build_id + '"></script>',
