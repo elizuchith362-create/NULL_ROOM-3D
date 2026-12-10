@@ -1,5 +1,2 @@
-Manual validation trigger for the dedicated NULL_ROOM 3D Pages pipeline.
-
-Retest after updating the chair seat-anchor regression assertion in the private source test suite.
-
-Retest after mobile touchend coordinate fallback and explicit Godot E2E ACK handling.
+Trigger the dedicated 3D Pages pipeline after mobile touch hitbox and legacy iframe test fixes.
+The workflow compares private-source changes against source-validated-sha.txt and runs only mapped tests.
