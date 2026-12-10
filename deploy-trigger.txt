@@ -1,7 +1,6 @@
-Trigger targeted NULL ROOM 3D regression after wardrobe-close diagnostics.
+Trigger NULL ROOM 3D Pages publication after enabling GitHub Pages.
 Private source: elizuchith362-create/NULL_ROOM
 Source branch: release/3d-latest
-Validated source revision: 60f4b91e89a71a1e8a9bab7dbf7710d8312870a4
-Public upstream: elizuchith362-create/NULL_ROOM-public
-Public main revision: afc7cf0029d52e5db52154c5d8ef0810c1278933
-Follow-up: verify wardrobe close interaction ack resolves to WardrobeInteraction and transitions wardrobeOpen to false; capture final hinge angles, tween state and active geometry on any failure. Previous curtain timing and legacy startup API assertions are corrected. Reuse saved computer iframe success and unchanged live gameplay/Godot smoke results; run only impacted main-world interaction browser regression.
+Previously tested source revision: 60f4b91e89a71a1e8a9bab7dbf7710d8312870a4
+Previous test run: 48570733382 (game-tests passed; validated Web export artifact retained).
+Purpose: start a fresh deployment job with a new GitHub-hosted runner and publish the exact previously validated Web export. Do not change game source or expand unrelated test coverage.
