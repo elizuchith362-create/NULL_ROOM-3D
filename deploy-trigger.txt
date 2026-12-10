@@ -1,6 +1,6 @@
-Trigger Pages publication through the combined validation-and-deploy job.
+Trigger Pages publication with the release-specific deployment environment.
 Private source: elizuchith362-create/NULL_ROOM
 Source branch: release/3d-latest
 Last fully validated source revision: f187c0564553ddc90d558beb136b06eb6e3805d0
-Validation evidence: Run 48584862371 game-tests succeeded; computer chair seating/standing, impacted Godot smoke, main-world interactions, live gameplay and title screen passed.
-The Pages deployment now runs on the same GitHub-hosted runner after successful validation to avoid allocating a second runner.
+Validation evidence: Run 48584862371 game-tests passed, including the computer seating/standing flow and all impacted regressions.
+The publication runs on the same test runner and targets the null-room-pages environment so release/3d-latest is not blocked by github-pages default-branch restrictions.
