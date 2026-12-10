@@ -226,10 +226,20 @@ jobs:
           set -euo pipefail
           FINGERPRINT="$(
             {
-              printf '%s\\n' "null-room-web-asset-pipeline-v2"
-              # Project test scripts are not part of the explicitly curated Web export.
-              # Editing a smoke test must not invalidate a 184 MB Web build cache.
-              git ls-tree HEAD:.github/workflows | grep -v 'game-tests.yml' | grep -v 'deploy-pages.yml' | grep -v 'snapshot-sync.yml' | grep -v ' tests
+              printf '%s\n' "null-room-web-asset-pipeline-v3"
+              # Exported Godot project files and assets affect the PCK bytes.
+              # The tests subtree is not in the curated export_files list.
+              git ls-tree HEAD:.github/workflows | grep -v 'game-tests.yml' | grep -v 'deploy-pages.yml' | grep -v 'snapshot-sync.yml' | grep -v ' tests$' || true
+              # Only build-time scripts that modify exported resources or export output.
+              for script in \
+                scripts/build_cjk_font.py \
+                scripts/build_wardrobe_model.py \
+                scripts/optimize_godot_web_assets.py \
+                scripts/harden_godot_web_touch.py; do
+                git ls-tree HEAD -- "$script" || true
+              done
+              git ls-tree HEAD:assets 2>/dev/null || true
+              git ls-tree HEAD -- 20261206155806_678e54e3.glb 20261206160453_f8aaa67e.glb || true
             } | LC_ALL=C sort | sha256sum | cut -d' ' -f1
           )"
           echo "value=$FINGERPRINT" >> "$GITHUB_OUTPUT"
