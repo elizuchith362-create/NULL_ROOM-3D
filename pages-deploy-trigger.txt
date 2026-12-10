@@ -1,2 +1,2 @@
-Recovery publish using the latest fully validated source run 48608235927.
-The default-branch workflow separates Pages artifact preparation from the deploy job to avoid the upstream deploy-pages artifact metadata race.
+Retry official GitHub Pages publication with artifact read permission on the dedicated deploy job.
+Use the exact already validated release source run 48608235927.
