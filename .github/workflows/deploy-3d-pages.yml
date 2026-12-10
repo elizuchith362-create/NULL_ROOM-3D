@@ -184,7 +184,21 @@ jobs:
                     GODOT_CHECKS=true
                     FULL_GODOT=true
                     ;;
-                  scripts/*|package.json|package-lock.json|playwright.config.*)
+                  package.json|package-lock.json|playwright.config.*|scripts/serve-godot-web.js|scripts/publish-ci-report.js|scripts/run-ci-command.sh|scripts/codespaces-*|scripts/android-device-agent.sh)
+                    # Browser runner, server and dependency changes do not alter the Godot PCK.
+                    FULL_BROWSER=true
+                    ;;
+                  scripts/optimize_godot_web_assets.py)
+                    GODOT_CHECKS=true
+                    add_unique GODOT_TESTS imported_bedroom_furniture_smoke
+                    add_unique GODOT_TESTS lighting_smoke
+                    EXPORT_BROWSER=true
+                    ;;
+                  scripts/validate_godot_web_export.py)
+                    # The PCK validator runs in the normal export validation step.
+                    EXPORT_BROWSER=true
+                    ;;
+                  scripts/*)
                     FULL_BROWSER=true
                     FULL_GODOT=true
                     GODOT_CHECKS=true
