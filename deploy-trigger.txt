@@ -1,7 +1,7 @@
 Trigger NULL ROOM 3D regression validation after refining the public-main integration.
 Private source: elizuchith362-create/NULL_ROOM
 Source branch: release/3d-latest
-Validated source revision: 5cad3356f7f6db5d28e541b521e84bd9d4358aad
+Validated source revision: ff677635ec4992e9319fec3f745f4c3cba8aae1c
 Public upstream: elizuchith362-create/NULL_ROOM-public
 Public main revision: afc7cf0029d52e5db52154c5d8ef0810c1278933
-Follow-up: adopt public CRT desktop smoke, CJK fallback and mobile deadzone tests; replace obsolete billboard assertions with low-poly canopy checks; align wardrobe source GLB generation front clearance to 18 mm, matching runtime fitting.
+Follow-up: update the remaining wardrobe/curtain smoke test to validate procedural low-poly canopy geometry instead of the retired alpha-cutout canopy cards.
