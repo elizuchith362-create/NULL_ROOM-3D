@@ -1,6 +1,3 @@
-Trigger targeted NULL ROOM 3D validation after replacing indexed computer-seat Tween tracks with full-vector tracks.
-Private source: elizuchith362-create/NULL_ROOM
-Source branch: release/3d-latest
-Updated private source commit: aadda557a7990e32305f12d0ab7daa74f7eb46ba
-Previous run 48581006817 confirmed chair pull completed, seat marker and collision were valid, but the player sit Tween remained running in phase=sitting. Updated sit animation to tween complete Vector3 properties and extended timeout diagnostics with Tween elapsed/speed, Engine.time_scale and current player/camera positions. Matching E2E command waits for the real seated state.
-Purpose: run only impacted Godot smoke and main-world/live-gameplay browser regressions; publish only after game-tests pass.
+Rerun targeted validation for NULL_ROOM computer seat Tween pacing.
+Private source commits: 9e907f155746f7ad983ba2b161885af0298e76f3 and f187c0564553ddc90d558beb136b06eb6e3805d0.
+Seat E2E wait extended to 60 seconds and open-computer ACK to 65 seconds because Run 48583018882 measured only 0.135 seconds of Tween progress in 8 wall-clock seconds under headless WebGL; scene was unpaused and time_scale was 1. In-game animation duration stays 0.72 seconds. Run only mapped Godot smoke and main-world browser tests, then publish on success.
