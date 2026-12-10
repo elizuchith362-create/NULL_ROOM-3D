@@ -4,4 +4,4 @@ Source branch: release/3d-latest
 Validated source revision: 33f6c129481e1dd93e96d5e4ed00e271d300c6aa
 Public upstream: elizuchith362-create/NULL_ROOM-public
 Public main revision: afc7cf0029d52e5db52154c5d8ef0810c1278933
-Follow-up: audit and de-duplicate smoke ownership; forest layout/density now has one dedicated exterior smoke, unused static Playwright spec removed, Godot pass watermark separated from browser release watermark. Add Escape/stand/stow acknowledgement diagnostics and validate the remaining return-flow failure.
+Follow-up: six scoped Godot smoke checks passed; the first watermark write raced with workflow maintenance commits and was rejected. Watermark persistence is now retry-safe and fail-open. Re-run export plus the three affected browser specs, with Escape/stand/stow diagnostics.
