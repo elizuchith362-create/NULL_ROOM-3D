@@ -29,47 +29,47 @@ jobs:
     timeout-minutes: 8
 
     steps:
-      - name: Probe the live site and required Godot Web assets
+      - name: Inspect live Pages response body, headers and assets
         shell: bash
         env:
           SITE_URL: https://elizuchith362-create.github.io/NULL_ROOM-3D
         run: |
           set -euo pipefail
 
-          verify_url() {
-            local path="$1"
-            local method="$2"
-            local url="${SITE_URL}${path}"
-            local status=""
+          echo "=== Fetch actual directory page ==="
+          curl --location --silent --show-error \
+            --connect-timeout 10 --max-time 40 \
+            --dump-header /tmp/null-room-pages-headers.txt \
+            --output /tmp/null-room-pages-body.html \
+            --write-out 'HTTP=%{http_code}\nFINAL_URL=%{url_effective}\nCONTENT_TYPE=%{content_type}\nBYTES=%{size_download}\n' \
+            "${SITE_URL}/"
 
-            for attempt in $(seq 1 9); do
-              if [ "$method" = "HEAD" ]; then
-                status="$(curl --location --silent --show-error --head --output /dev/null --write-out '%{http_code}' --connect-timeout 10 --max-time 25 "$url" 2>/dev/null || true)"
-              else
-                status="$(curl --location --silent --show-error --output /tmp/null-room-pages-index.html --write-out '%{http_code}' --connect-timeout 10 --max-time 25 "$url" 2>/dev/null || true)"
-              fi
+          echo "=== Response headers ==="
+          sed -n '1,30p' /tmp/null-room-pages-headers.txt
+          echo "=== HTML title and distinctive markers ==="
+          grep -Eio '<title>[^<]{0,180}</title>|There isn.t a GitHub Pages site here|Page not found|NULL ROOM|Godot Engine' /tmp/null-room-pages-body.html | head -n 20 || true
+          echo "=== First 1800 response bytes ==="
+          head -c 1800 /tmp/null-room-pages-body.html || true
+          echo
+          echo "=== Verify this is not GitHub's Pages 404 template ==="
+          if grep -Eiq "There isn't a GitHub Pages site here|Page not found" /tmp/null-room-pages-body.html; then
+            echo "::error::GitHub Pages returned its own 404 HTML despite the reported HTTP status."
+            exit 1
+          fi
 
-              if [ "$status" = "200" ]; then
-                echo "PASS $method $url -> HTTP 200"
-                return 0
-              fi
+          if ! grep -Eiq 'Godot Engine|godot|NULL ROOM|<canvas' /tmp/null-room-pages-body.html; then
+            echo "::error::HTTP response is not recognizably the NULL ROOM/Godot site."
+            exit 1
+          fi
 
-              echo "Attempt $attempt/9: $method $url -> HTTP ${status:-no response}"
-              sleep 10
-            done
-
-            echo "::error::Live Pages endpoint did not return HTTP 200: $method $url"
-            if [ "$method" != "HEAD" ] && [ -s /tmp/null-room-pages-index.html ]; then
-              echo "Response preview:"
-              head -c 1200 /tmp/null-room-pages-index.html || true
-            fi
-            return 1
-          }
-
-          # A GET to the directory route checks the actual user-facing entry point.
-          verify_url "/" GET
-          # Check the explicit entry file and every file required by Godot Web.
-          verify_url "/index.html" HEAD
-          verify_url "/index.js" HEAD
-          verify_url "/index.wasm" HEAD
-          verify_url "/index.pck" HEAD
+          echo "=== Check exported game assets ==="
+          for asset in index.html index.js index.wasm index.pck; do
+            status="$(curl --location --silent --show-error --head --output /dev/null \
+              --write-out '%{http_code}' --connect-timeout 10 --max-time 40 \
+              "${SITE_URL}/${asset}" 2>/dev/null || true)"
+            echo "${asset}: HTTP ${status:-no response}"
+            [ "$status" = "200" ] || {
+              echo "::error::Required asset is not reachable: ${asset}"
+              exit 1
+            }
+          done
