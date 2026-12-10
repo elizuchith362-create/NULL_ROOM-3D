@@ -109,6 +109,12 @@ jobs:
                     add_unique BROWSER_SPECS tests/game/live-gameplay.spec.js
                     add_unique BROWSER_SPECS tests/game/main-world-interactions.spec.js
                     ;;
+                  .github/workflows/WardrobeDoorController.gd)
+                    # Native wardrobe hinge controller: run its focused model and interaction regressions.
+                    GODOT_CHECKS=true
+                    add_unique GODOT_TESTS imported_wardrobe_curtains_smoke
+                    add_unique BROWSER_SPECS tests/game/main-world-interactions.spec.js
+                    ;;
                   .github/workflows/main_world.tscn)
                     # Scene updates cover the mirror probe and the adjusted window aperture.
                     GODOT_CHECKS=true
