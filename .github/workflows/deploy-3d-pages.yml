@@ -641,7 +641,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: source/build/browser-validation/live-gameplay.ok
-          key: browser-live-gameplay-${{ steps.fingerprint.outputs.value }}-${{ hashFiles('source/.github/workflows/main_world.gd', 'source/.github/workflows/main_world.tscn', 'source/.github/workflows/PlayerCharacter.gd', 'source/tests/game/live-gameplay.spec.js', 'source/godot/nullroom_godot_host.js') }}
+          key: browser-live-gameplay-${{ steps.fingerprint.outputs.value }}-${{ hashFiles('source/.github/workflows/main_world.gd', 'source/.github/workflows/main_world.tscn', 'source/tests/game/live-gameplay.spec.js', 'source/godot/nullroom_godot_host.js') }}
 
       - name: Seed unchanged live gameplay result from prior successful run
         id: seed_live
