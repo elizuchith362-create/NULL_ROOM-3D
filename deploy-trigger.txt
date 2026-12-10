@@ -1,7 +1,7 @@
 Trigger NULL ROOM 3D regression validation after refining the public-main integration.
 Private source: elizuchith362-create/NULL_ROOM
 Source branch: release/3d-latest
-Validated source revision: fe32d8c419809b1f983f8d3690ab85152d45f810
+Validated source revision: 33f6c129481e1dd93e96d5e4ed00e271d300c6aa
 Public upstream: elizuchith362-create/NULL_ROOM-public
 Public main revision: afc7cf0029d52e5db52154c5d8ef0810c1278933
-Follow-up: Use the last known job-producing workflow definition to validate source fe32d8c; scope for this baseline may be broader. Wardrobe acknowledgement/tween/pause telemetry is included to diagnose the remaining integrated wardrobe animation issue. Duplicate footstep assertions removed from furniture smoke; dedicated audio smoke retained.
+Follow-up: Audit-scoped rerun after adding Escape/stand/chair-stow command acknowledgement and phase/position diagnostics. Run only changed world/host/test specs and related Godot smoke tests; keep the full browser suite skipped. Curtains and wardrobe interaction have already been confirmed successful; this run targets the final stand-before-stow completion state.
