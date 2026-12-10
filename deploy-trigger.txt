@@ -1,7 +1,7 @@
-Trigger targeted NULL ROOM 3D regression after correcting E2E test assumptions and timeout races.
+Trigger targeted NULL ROOM 3D regression after wardrobe-close diagnostics.
 Private source: elizuchith362-create/NULL_ROOM
 Source branch: release/3d-latest
-Validated source revision: beaf4475972c7a9ee0cc4426a822a20d0b3ae473
+Validated source revision: 60f4b91e89a71a1e8a9bab7dbf7710d8312870a4
 Public upstream: elizuchith362-create/NULL_ROOM-public
 Public main revision: afc7cf0029d52e5db52154c5d8ef0810c1278933
-Follow-up: validate the legacy startup safe-array contract through the child's getFullState API (not the reduced parent handshake snapshot); allow curtain raise/lower animation telemetry up to 30 seconds with lower-frequency polling; immediately persist each passing browser-spec cache; keep unchanged live gameplay and already-passing Godot smoke tests skipped.
+Follow-up: verify wardrobe close interaction ack resolves to WardrobeInteraction and transitions wardrobeOpen to false; capture final hinge angles, tween state and active geometry on any failure. Previous curtain timing and legacy startup API assertions are corrected. Reuse saved computer iframe success and unchanged live gameplay/Godot smoke results; run only impacted main-world interaction browser regression.
