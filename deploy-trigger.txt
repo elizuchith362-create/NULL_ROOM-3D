@@ -1,6 +1,6 @@
-Trigger NULL ROOM 3D Pages publication after enabling GitHub Pages.
+Trigger targeted NULL ROOM 3D validation after the computer-seat E2E acknowledgement fix.
 Private source: elizuchith362-create/NULL_ROOM
 Source branch: release/3d-latest
-Previously tested source revision: 60f4b91e89a71a1e8a9bab7dbf7710d8312870a4
-Previous test run: 48570733382 (game-tests passed; validated Web export artifact retained).
-Purpose: start a fresh deployment job with a new GitHub-hosted runner and publish the exact previously validated Web export. Do not change game source or expand unrelated test coverage.
+Updated private source commit: 37778831d4b7509224a367b202dd430d5e558791
+Changes: E2E open-computer now waits for the real seated state and reports chair/seat/tween diagnostics on timeout; matching main-world browser assertion validates the completed acknowledgement.
+Purpose: run only impacted Godot smoke and main-world/live-gameplay browser regressions, reuse unchanged computer iframe and existing validated Web export where the classifier/cache permits. Publish only after game-tests pass.
