@@ -109,6 +109,12 @@ jobs:
                     add_unique BROWSER_SPECS tests/game/live-gameplay.spec.js
                     add_unique BROWSER_SPECS tests/game/main-world-interactions.spec.js
                     ;;
+                  .github/workflows/WardrobeDoorController.gd)
+                    # The native two-door controller owns wardrobe hinge and pause/resume behavior.
+                    GODOT_CHECKS=true
+                    add_unique GODOT_TESTS imported_wardrobe_curtains_smoke
+                    add_unique BROWSER_SPECS tests/game/main-world-interactions.spec.js
+                    ;;
                   .github/workflows/main_world.tscn)
                     # Scene updates cover the mirror probe and the adjusted window aperture.
                     GODOT_CHECKS=true
@@ -144,6 +150,9 @@ jobs:
                     add_unique BROWSER_SPECS tests/game/main-world-interactions.spec.js
                     add_unique BROWSER_SPECS tests/game/computer-iframe-launch.spec.js
                     ;;
+                  tests/game/bedroom-visual-regressions.spec.js)
+                    # Removed: this unregistered file contained only duplicate static source-string checks.
+                    ;;
                   tests/game/*.spec.js)
                     add_unique BROWSER_SPECS "$path"
                     ;;
@@ -170,9 +179,9 @@ jobs:
                     FULL_BROWSER=true
                     ;;
                   .github/workflows/assets/window_exterior/*)
+                    # Exterior art, foliage and density are verified only by the dedicated exterior smoke.
                     GODOT_CHECKS=true
                     add_unique GODOT_TESTS window_exterior_smoke
-                    add_unique GODOT_TESTS imported_bedroom_furniture_smoke
                     ;;
                   .github/workflows/assets/*|.github/workflows/Audio/*|.github/workflows/*.glb|.github/workflows/*.gltf|.github/workflows/*.obj|.github/workflows/*.mtl|.github/workflows/*.png|.github/workflows/*.jpg|.github/workflows/*.jpeg|.github/workflows/*.webp|.github/workflows/*.svg|.github/workflows/*.wav|.github/workflows/*.ogg|.github/workflows/*.mp3|.github/workflows/*.ttf|.github/workflows/*.otf|.github/workflows/*.import|.github/workflows/*.res|assets/*)
                     GODOT_CHECKS=true
