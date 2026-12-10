@@ -22,6 +22,9 @@ jobs:
     if: github.repository == 'elizuchith362-create/NULL_ROOM-3D'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
       - name: Checkout deployment controller
@@ -810,24 +813,6 @@ jobs:
         working-directory: source
         run: git rev-parse HEAD > ../source-validation-sha.txt
 
-      - name: Upload successful source revision marker
-        if: success()
-        uses: actions/upload-artifact@v4
-        with:
-          name: null-room-source-validation-marker
-          path: source-validation-sha.txt
-          if-no-files-found: error
-          retention-days: 14
-
-      - name: Upload validated Godot Web build for deployment
-        if: success()
-        uses: actions/upload-artifact@v4
-        with:
-          name: null-room-validated-web-build
-          path: source/build/godot/
-          if-no-files-found: error
-          retention-days: 14
-
       - name: Upload test and export reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -841,57 +826,28 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-
-  deploy-pages:
-    name: Publish tested 3D Web build to GitHub Pages
-    needs: game-tests
-    if: needs.game-tests.result == 'success' && github.ref_name == 'release/3d-latest'
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: write
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
       - name: Configure GitHub Pages
+        if: success() && github.ref_name == 'release/3d-latest'
         uses: actions/configure-pages@v5
 
-      - name: Checkout deployment controller for validation marker
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.ref_name }}
-          path: controller
-
-      - name: Download the exact tested Web export
-        uses: actions/download-artifact@v4
-        with:
-          name: null-room-validated-web-build
-          path: site
-
-      - name: Download successful source revision marker
-        uses: actions/download-artifact@v4
-        with:
-          name: null-room-source-validation-marker
-          path: source-validation
-
-      - name: Upload Pages artifact
+      - name: Upload the tested Web export to Pages
+        if: success() && github.ref_name == 'release/3d-latest'
         uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: source/build/godot/
 
-      - name: Deploy GitHub Pages
+      - name: Deploy the tested 3D Web build
+        if: success() && github.ref_name == 'release/3d-latest'
         id: deployment
         uses: actions/deploy-pages@v4
 
       - name: Record the last successfully tested private-source revision
+        if: success() && github.ref_name == 'release/3d-latest'
         shell: bash
         run: |
           set -euo pipefail
-          test -s source-validation/source-validation-sha.txt
-          cp source-validation/source-validation-sha.txt controller/source-validated-sha.txt
-          cd controller
+          test -s source-validation-sha.txt
+          cp source-validation-sha.txt source-validated-sha.txt
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add source-validated-sha.txt
@@ -901,3 +857,4 @@ jobs:
             git commit -m "chore: record validated NULL_ROOM source revision"
             git push origin "HEAD:${GITHUB_REF_NAME}"
           fi
+
