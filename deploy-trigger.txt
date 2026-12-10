@@ -1,3 +1,6 @@
-Rerun targeted validation for NULL_ROOM computer seat Tween pacing.
-Private source commits: 9e907f155746f7ad983ba2b161885af0298e76f3 and f187c0564553ddc90d558beb136b06eb6e3805d0.
-Seat E2E wait extended to 60 seconds and open-computer ACK to 65 seconds because Run 48583018882 measured only 0.135 seconds of Tween progress in 8 wall-clock seconds under headless WebGL; scene was unpaused and time_scale was 1. In-game animation duration stays 0.72 seconds. Run only mapped Godot smoke and main-world browser tests, then publish on success.
+Trigger Pages publication through the combined validation-and-deploy job.
+Private source: elizuchith362-create/NULL_ROOM
+Source branch: release/3d-latest
+Last fully validated source revision: f187c0564553ddc90d558beb136b06eb6e3805d0
+Validation evidence: Run 48584862371 game-tests succeeded; computer chair seating/standing, impacted Godot smoke, main-world interactions, live gameplay and title screen passed.
+The Pages deployment now runs on the same GitHub-hosted runner after successful validation to avoid allocating a second runner.
