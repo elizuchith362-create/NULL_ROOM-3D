@@ -1,7 +1,7 @@
 Trigger NULL ROOM 3D regression validation after refining the public-main integration.
 Private source: elizuchith362-create/NULL_ROOM
 Source branch: release/3d-latest
-Validated source revision: ff677635ec4992e9319fec3f745f4c3cba8aae1c
+Validated source revision: faeb21c2329d1189c4d642854fd541765bd2fbc4
 Public upstream: elizuchith362-create/NULL_ROOM-public
 Public main revision: afc7cf0029d52e5db52154c5d8ef0810c1278933
-Follow-up: update the remaining wardrobe/curtain smoke test to validate procedural low-poly canopy geometry instead of the retired alpha-cutout canopy cards.
+Follow-up: package the runtime-read distant forest SVG in the explicit Web export list; add a smoke assertion for the PCK allowlist; throttle only ?e2e=1 mirror refresh to 8 Hz while preserving production 45/60 Hz, with matching Godot and Playwright regression coverage.
