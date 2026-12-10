@@ -1,5 +1,5 @@
-Trigger dedicated NULL_ROOM 3D validation after selective forest-impostor merge.
+Trigger dedicated NULL_ROOM 3D validation after selective woodland UI/LOD merge.
 Private source: elizuchith362-create/NULL_ROOM
 Source branch: release/3d-latest
-Validated source revision: bd1465123aaaa276fb7bb1971bd2e08c1ea6a30f
-Scope: window exterior forest billboards, atlas assets, and density-preserving smoke coverage.
+Validated source revision: 9b6c7490dee89e463facb218a75a3d62c71f43cb
+Scope: dense textured forest impostors, CJK/mirror/window test alignment, and focused regression.
