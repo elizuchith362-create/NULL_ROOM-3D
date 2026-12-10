@@ -29,64 +29,80 @@ jobs:
     timeout-minutes: 8
 
     steps:
-      - name: Verify both canonical project entry URLs and inspect the root URL
+      - name: Verify the real title shell, nested Godot export, and account entry
         shell: bash
         env:
           SITE_URL: https://elizuchith362-create.github.io/NULL_ROOM-3D
           USER_ROOT_URL: https://elizuchith362-create.github.io
         run: |
           set -euo pipefail
-
           probe="${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          for page in "/" "/index.html"; do
-            echo "=== GET project page: ${SITE_URL}${page} ==="
-            body="/tmp/null-room-pages-$(echo "${page}" | tr '/.' '__').html"
-            status="$(curl --location --silent --show-error \
-              --connect-timeout 10 --max-time 40 \
-              --header 'Cache-Control: no-cache' \
-              --dump-header /tmp/null-room-pages-headers.txt \
-              --output "${body}" \
-              --write-out '%{http_code}' \
-              "${SITE_URL}${page}?pages_probe=${probe}")"
-            echo "HTTP=${status}"
-            echo "FINAL_URL=$(grep -i '^:status' /tmp/null-room-pages-headers.txt | tail -n 1 || true)"
-            sed -n '1,20p' /tmp/null-room-pages-headers.txt
-            grep -Eio '<title>[^<]{0,180}</title>|There isn.t a GitHub Pages site here|Page not found|NULL ROOM|Godot Engine' "${body}" | head -n 20 || true
 
-            if [ "${status}" != "200" ]; then
-              echo "::error::Project page ${page} returned HTTP ${status}."
+          echo "=== Verify the project root is the actual NULL ROOM title shell ==="
+          for page in "/" "/index.html"; do
+            body="/tmp/null-room-shell-$(echo "${page}" | tr '/.' '__').html"
+            status="$(curl --silent --show-error --connect-timeout 10 --max-time 40 \
+              --header 'Cache-Control: no-cache' \
+              --output "${body}" --write-out '%{http_code}' \
+              "${SITE_URL}${page}?pages_probe=${probe}")"
+            echo "${page}: HTTP ${status}"
+            [ "${status}" = "200" ]
+            grep -Fq 'id="titleScreen"' "${body}" || {
+              echo "::error::Project root is not serving the HTML title screen."
               exit 1
-            fi
-            if grep -Eiq "There isn't a GitHub Pages site here|Page not found" "${body}"; then
-              echo "::error::GitHub Pages returned its 404 template for ${page}."
-              exit 1
-            fi
-            if ! grep -Eiq '<title>NULL_ROOM_Godot</title>' "${body}"; then
-              echo "::error::Project page ${page} did not return the expected NULL_ROOM_Godot HTML."
+            }
+            grep -Fq 'title-background.webp' "${body}"
+            grep -Fq 'godot/nullroom_godot_host.js' "${body}"
+            if grep -Fq '<title>NULL_ROOM_Godot</title>' "${body}"; then
+              echo "::error::Raw Godot export is still published at the project root."
               exit 1
             fi
           done
 
-          echo "=== Diagnose the user-root URL sent earlier ==="
-          root_status="$(curl --location --silent --show-error \
-            --connect-timeout 10 --max-time 40 \
-            --output /tmp/null-room-user-root.html \
-            --write-out '%{http_code}' \
-            "${USER_ROOT_URL}/index.html?pages_probe=${probe}")"
-          echo "USER_ROOT_URL=${USER_ROOT_URL}/index.html"
-          echo "USER_ROOT_HTTP=${root_status}"
-          if [ "${root_status}" = "404" ]; then
-            echo "NOTE: The account-root Pages site is not provisioned; the NULL_ROOM-3D project path above is the correct site."
-          fi
+          echo "=== Verify the Godot export is nested beneath /godot/ ==="
+          GODOT_URL="${SITE_URL}/godot"
+          status="$(curl --silent --show-error --connect-timeout 10 --max-time 40 \
+            --header 'Cache-Control: no-cache' \
+            --output /tmp/null-room-godot.html --write-out '%{http_code}' \
+            "${GODOT_URL}/index.html?pages_probe=${probe}")"
+          echo "Godot iframe document: HTTP ${status}"
+          [ "${status}" = "200" ]
+          grep -Fq '<title>NULL_ROOM_Godot</title>' /tmp/null-room-godot.html
+          grep -Fq 'window.top !== window.self' /tmp/null-room-godot.html
+          grep -Fq "new URL('../index.html', window.location.href)" /tmp/null-room-godot.html
 
-          echo "=== Check exported game assets with cache-busting URLs ==="
-          for asset in index.js index.wasm index.pck; do
-            status="$(curl --location --silent --show-error --head --output /dev/null \
+          echo "=== Verify the account-root one-tap entry ==="
+          root_status="$(curl --silent --show-error --connect-timeout 10 --max-time 40 \
+            --header 'Cache-Control: no-cache' \
+            --output /tmp/null-room-account-root.html --write-out '%{http_code}' \
+            "${USER_ROOT_URL}/index.html?pages_probe=${probe}")"
+          echo "Account root: HTTP ${root_status}"
+          [ "${root_status}" = "200" ]
+          grep -Fq 'href="https://elizuchith362-create.github.io/NULL_ROOM-3D/"' /tmp/null-room-account-root.html
+
+          echo "=== Verify root shell assets ==="
+          for asset in title-background.webp dark_ruins_v4.html bedroom_scene.png \
+            bedroom_scene_lights_off.png hallway_scene.png kitchen_scene.png kitchen_fridge_open.png; do
+            status="$(curl --silent --show-error --head --output /dev/null \
               --write-out '%{http_code}' --connect-timeout 10 --max-time 40 \
               "${SITE_URL}/${asset}?pages_probe=${probe}" 2>/dev/null || true)"
             echo "${asset}: HTTP ${status:-no response}"
             [ "${status}" = "200" ] || {
-              echo "::error::Required asset is not reachable: ${asset}"
+              echo "::error::A title-shell asset is unavailable: ${asset}"
               exit 1
             }
           done
+
+          echo "=== Verify Godot Web runtime assets ==="
+          for asset in index.js index.wasm index.pck; do
+            status="$(curl --silent --show-error --head --output /dev/null \
+              --write-out '%{http_code}' --connect-timeout 10 --max-time 40 \
+              "${GODOT_URL}/${asset}?pages_probe=${probe}" 2>/dev/null || true)"
+            echo "godot/${asset}: HTTP ${status:-no response}"
+            [ "${status}" = "200" ] || {
+              echo "::error::A Godot runtime asset is unavailable: ${asset}"
+              exit 1
+            }
+          done
+
+          echo "PASS: project root serves the actual title shell; Godot runs only from the nested iframe path."
