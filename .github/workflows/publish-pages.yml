@@ -6,11 +6,12 @@ on:
       - NULL ROOM 3D Regression Tests and Pages Deploy
     types:
       - completed
-  push:
-    branches:
-      - main
-    paths:
-      - pages-deploy-trigger.txt
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: "Successful validation workflow run ID to publish"
+        required: true
+        type: string
 
 concurrency:
   group: null-room-pages-production
@@ -22,7 +23,7 @@ jobs:
       (github.event_name == 'workflow_run' &&
        github.event.workflow_run.conclusion == 'success' &&
        github.event.workflow_run.head_branch == 'release/3d-latest') ||
-      github.event_name == 'push'
+      github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -38,8 +39,12 @@ jobs:
           if [ "${GITHUB_EVENT_NAME}" = "workflow_run" ]; then
             echo "run_id=${{ github.event.workflow_run.id }}" >> "$GITHUB_OUTPUT"
           else
-            # Exact source run used for this one-time recovery deployment.
-            echo "run_id=48608235927" >> "$GITHUB_OUTPUT"
+            run_id="${{ inputs.source_run_id }}"
+            if [ -z "$run_id" ]; then
+              echo "::error::A successful source_run_id is required for manual publishing."
+              exit 1
+            fi
+            echo "run_id=$run_id" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Download the exact validated Pages artifact
