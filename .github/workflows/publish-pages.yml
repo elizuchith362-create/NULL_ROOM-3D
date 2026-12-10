@@ -1,0 +1,87 @@
+name: Publish validated NULL ROOM 3D Pages
+
+on:
+  workflow_run:
+    workflows:
+      - NULL ROOM 3D Regression Tests and Pages Deploy
+    types:
+      - completed
+  push:
+    branches:
+      - main
+    paths:
+      - pages-deploy-trigger.txt
+
+permissions:
+  actions: read
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: null-room-pages-production
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    if: >-
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_branch == 'release/3d-latest') ||
+      github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Select the already-validated source run
+        id: source-run
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${GITHUB_EVENT_NAME}" = "workflow_run" ]; then
+            echo "run_id=${{ github.event.workflow_run.id }}" >> "$GITHUB_OUTPUT"
+          else
+            # Initial recovery deployment: this is the exact successful run
+            # whose Pages artifact was inspected and confirmed to contain the
+            # complete Godot Web export.
+            echo "run_id=48604927988" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Download the exact validated Pages artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: github-pages
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ steps.source-run.outputs.run_id }}
+          path: pages-download
+
+      - name: Unpack and verify the website root
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s pages-download/artifact.tar
+          mkdir -p site
+          tar -xf pages-download/artifact.tar -C site
+          for file in index.html index.js index.wasm index.pck; do
+            test -s "site/$file" || {
+              echo "::error::Pages artifact is missing $file at the website root."
+              exit 1
+            }
+          done
+          echo "Verified root files:"
+          ls -lh site
+
+      - name: Upload verified website root
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Deploy to the official GitHub Pages environment
+        id: deployment
+        uses: actions/deploy-pages@v4
