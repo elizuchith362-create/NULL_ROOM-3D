@@ -56,6 +56,7 @@ jobs:
           FULL_GODOT=false
           FULL_BROWSER=false
           TITLE_BROWSER=false
+          EXPORT_BROWSER=false
           WARDROBE_MODEL=false
           GODOT_TESTS=""
           BROWSER_SPECS=""
@@ -99,11 +100,12 @@ jobs:
                     ;;
                   .github/workflows/main_world.gd)
                     # Main-world updates include touch routing, mirror projection,
-                    # independent curtain/glass targets and interaction queueing.
+                    # curtain/glass targets, E2E render budget and interaction queueing.
                     GODOT_CHECKS=true
                     add_unique GODOT_TESTS mobile_interaction_priority_smoke
                     add_unique GODOT_TESTS mirror_reflection_smoke
                     add_unique GODOT_TESTS window_interaction_touch_smoke
+                    add_unique GODOT_TESTS lighting_smoke
                     add_unique BROWSER_SPECS tests/game/live-gameplay.spec.js
                     add_unique BROWSER_SPECS tests/game/main-world-interactions.spec.js
                     ;;
@@ -128,8 +130,19 @@ jobs:
                   tests/game/title-screen.spec.js|index.html|title-background.webp)
                     TITLE_BROWSER=true
                     ;;
+                  .github/workflows/export_presets.cfg)
+                    # Export preset changes need a fresh Web export and two launch checks,
+                    # not the unrelated full Godot and browser suites.
+                    EXPORT_BROWSER=true
+                    ;;
+                  godot/nullroom_godot_host.js)
+                    # Host bridge changes affect room/legacy handoff and iframe input.
+                    add_unique BROWSER_SPECS tests/game/main-world-interactions.spec.js
+                    add_unique BROWSER_SPECS tests/game/computer-iframe-launch.spec.js
+                    ;;
                   dark_ruins_v4.html)
                     add_unique BROWSER_SPECS tests/game/main-world-interactions.spec.js
+                    add_unique BROWSER_SPECS tests/game/computer-iframe-launch.spec.js
                     ;;
                   tests/game/*.spec.js)
                     add_unique BROWSER_SPECS "$path"
@@ -155,6 +168,11 @@ jobs:
                     GODOT_CHECKS=true
                     FULL_GODOT=true
                     FULL_BROWSER=true
+                    ;;
+                  .github/workflows/assets/window_exterior/*)
+                    GODOT_CHECKS=true
+                    add_unique GODOT_TESTS window_exterior_smoke
+                    add_unique GODOT_TESTS imported_bedroom_furniture_smoke
                     ;;
                   .github/workflows/assets/*|.github/workflows/Audio/*|.github/workflows/*.glb|.github/workflows/*.gltf|.github/workflows/*.obj|.github/workflows/*.mtl|.github/workflows/*.png|.github/workflows/*.jpg|.github/workflows/*.jpeg|.github/workflows/*.webp|.github/workflows/*.svg|.github/workflows/*.wav|.github/workflows/*.ogg|.github/workflows/*.mp3|.github/workflows/*.ttf|.github/workflows/*.otf|.github/workflows/*.import|.github/workflows/*.res|assets/*)
                     GODOT_CHECKS=true
@@ -187,6 +205,7 @@ jobs:
           echo "full_browser=$FULL_BROWSER" >> "$GITHUB_OUTPUT"
           echo "browser_specs=$BROWSER_SPECS" >> "$GITHUB_OUTPUT"
           echo "title_browser=$TITLE_BROWSER" >> "$GITHUB_OUTPUT"
+          echo "export_browser=$EXPORT_BROWSER" >> "$GITHUB_OUTPUT"
           echo "Selected Godot tests: ${GODOT_TESTS:-none}"
           echo "Selected browser specs: ${BROWSER_SPECS:-none}"
           echo "Full browser suite: $FULL_BROWSER"
@@ -250,7 +269,7 @@ jobs:
         run: npm install --no-audit --no-fund
 
       - name: Install Playwright Chromium
-        if: steps.scope.outputs.full_browser == 'true' || steps.scope.outputs.browser_specs != '' || steps.scope.outputs.title_browser == 'true'
+        if: steps.scope.outputs.full_browser == 'true' || steps.scope.outputs.browser_specs != '' || steps.scope.outputs.title_browser == 'true' || steps.scope.outputs.export_browser == 'true'
         working-directory: source
         run: npx playwright install chromium
 
@@ -459,6 +478,13 @@ jobs:
         if: steps.scope.outputs.title_browser == 'true' && steps.scope.outputs.full_browser != 'true'
         working-directory: source
         run: npx playwright test tests/game/title-screen.spec.js
+
+      - name: Run focused Godot export launch smoke
+        if: steps.scope.outputs.export_browser == 'true' && steps.scope.outputs.full_browser != 'true' && steps.scope.outputs.title_browser != 'true'
+        working-directory: source
+        run: >-
+          npx playwright test tests/game/title-screen.spec.js
+          --grep "direct Godot export URL routes players through the real title shell|new game lazily starts and reveals the actual 3D world behind the opening sequence"
 
       - name: Capture private source revision used by successful tests
         if: success()
