@@ -1,7 +1,7 @@
 Trigger NULL ROOM 3D regression validation after refining the public-main integration.
 Private source: elizuchith362-create/NULL_ROOM
 Source branch: release/3d-latest
-Validated source revision: 3d35e7a367dffdb88dd3460f6774341ae34ddfd7
+Validated source revision: 1ea4c4a096997186c9acb02516d86afe53c17897
 Public upstream: elizuchith362-create/NULL_ROOM-public
 Public main revision: afc7cf0029d52e5db52154c5d8ef0810c1278933
-Follow-up: ResourceLoader-backed distant_forest_strip.svg import is covered by the 896x160 smoke assertion; software-WebGL E2E disables only the secondary mirror viewport render while continuing reflected camera matrix updates; mirror smoke asserts no extra render is queued; production mirror refresh remains 45/60 Hz; raised-window ray target readiness is checked in one synchronized browser poll; deployment concurrency now cancels superseded runs.
+Follow-up: keep the full production forest density (130 trees, 260 shrubs, 145 understory, 10,500 grass tufts) while the explicit browser E2E flag selects a lighter 48-tree/90-shrub/56-understory/900-grass exterior and disables shadow maps; preserve live mirror camera matrices without secondary mirror rendering; reduce E2E telemetry to 0.5 s; disable Playwright screenshot/video/trace capture in CI to avoid SwiftShader ReadPixels stalls; smoke-test both production and E2E exterior profiles.
