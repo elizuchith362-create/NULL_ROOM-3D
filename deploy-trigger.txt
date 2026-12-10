@@ -4,4 +4,4 @@ Source branch: release/3d-latest
 Validated source revision: 3d35e7a367dffdb88dd3460f6774341ae34ddfd7
 Public upstream: elizuchith362-create/NULL_ROOM-public
 Public main revision: afc7cf0029d52e5db52154c5d8ef0810c1278933
-Follow-up: ResourceLoader-backed distant_forest_strip.svg import is covered by the 896x160 smoke assertion; software-WebGL E2E disables only the secondary mirror viewport render while continuing reflected camera matrix updates; mirror smoke asserts no extra render is queued; production mirror refresh remains 45/60 Hz; raised-window ray target readiness is checked in one synchronized browser poll.
+Follow-up: ResourceLoader-backed distant_forest_strip.svg import is covered by the 896x160 smoke assertion; software-WebGL E2E disables only the secondary mirror viewport render while continuing reflected camera matrix updates; mirror smoke asserts no extra render is queued; production mirror refresh remains 45/60 Hz; raised-window ray target readiness is checked in one synchronized browser poll; deployment concurrency now cancels superseded runs.
