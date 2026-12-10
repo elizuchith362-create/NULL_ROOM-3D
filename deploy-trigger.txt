@@ -1,7 +1,7 @@
-Trigger NULL ROOM 3D regression validation after refining the public-main integration.
+Trigger targeted NULL ROOM 3D regression after correcting E2E test assumptions and timeout races.
 Private source: elizuchith362-create/NULL_ROOM
 Source branch: release/3d-latest
-Validated source revision: 575ec22f3817f9aafbc86bd4599bebf59554091e
+Validated source revision: beaf4475972c7a9ee0cc4426a822a20d0b3ae473
 Public upstream: elizuchith362-create/NULL_ROOM-public
 Public main revision: afc7cf0029d52e5db52154c5d8ef0810c1278933
-Follow-up: fix duplicate curtain telemetry predicate (ack validates toggle; poll validates only visual cloth completion); guard legacy iframe test API against uninitialized arrays; add per-spec browser cache and seed live-gameplay from its proven 33f6 pass. Run computer iframe + main-world integration only; do not repeat unchanged live gameplay or Godot smoke.
+Follow-up: validate the legacy startup safe-array contract through the child's getFullState API (not the reduced parent handshake snapshot); allow curtain raise/lower animation telemetry up to 30 seconds with lower-frequency polling; immediately persist each passing browser-spec cache; keep unchanged live gameplay and already-passing Godot smoke tests skipped.
