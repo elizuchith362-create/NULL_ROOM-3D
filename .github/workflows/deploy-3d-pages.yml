@@ -56,6 +56,7 @@ jobs:
           FULL_GODOT=false
           FULL_BROWSER=false
           TITLE_BROWSER=false
+          WARDROBE_MODEL=false
           GODOT_TESTS=""
           BROWSER_SPECS=""
 
@@ -112,14 +113,18 @@ jobs:
                   tests/game/title-screen.spec.js|index.html|title-background.webp)
                     TITLE_BROWSER=true
                     ;;
+                  dark_ruins_v4.html)
+                    add_unique BROWSER_SPECS tests/game/main-world-interactions.spec.js
+                    ;;
                   tests/game/*.spec.js)
                     add_unique BROWSER_SPECS "$path"
                     ;;
                   scripts/harden_godot_web_touch.py)
                     add_unique BROWSER_SPECS tests/game/live-gameplay.spec.js
                     ;;
-                  scripts/build_wardrobe_model.py)
+                  scripts/build_wardrobe_model.py|20261206155806_678e54e3.glb|20261206160453_f8aaa67e.glb)
                     GODOT_CHECKS=true
+                    WARDROBE_MODEL=true
                     add_unique GODOT_TESTS imported_wardrobe_curtains_smoke
                     ;;
                   scripts/build_cjk_font.py)
@@ -159,8 +164,10 @@ jobs:
 
           if [ "$FULL_GODOT" = true ]; then
             GODOT_TESTS="$ALL_GODOT_TESTS"
+            WARDROBE_MODEL=true
           fi
           echo "godot_checks=$GODOT_CHECKS" >> "$GITHUB_OUTPUT"
+          echo "wardrobe_model=$WARDROBE_MODEL" >> "$GITHUB_OUTPUT"
           echo "godot_tests=$GODOT_TESTS" >> "$GITHUB_OUTPUT"
           echo "full_browser=$FULL_BROWSER" >> "$GITHUB_OUTPUT"
           echo "browser_specs=$BROWSER_SPECS" >> "$GITHUB_OUTPUT"
@@ -274,19 +281,19 @@ jobs:
           PYTHONPATH=build/font-tools python3 scripts/build_cjk_font.py
 
       - name: Ensure Python pip for wardrobe model generation
-        if: steps.build_mode.outputs.build == 'true' || steps.scope.outputs.godot_checks == 'true'
+        if: steps.build_mode.outputs.build == 'true' || steps.scope.outputs.wardrobe_model == 'true'
         working-directory: source
         run: python3 -m pip --version || (sudo apt-get update && sudo apt-get install -y python3-pip)
 
       - name: Cache wardrobe model generation tooling
-        if: steps.build_mode.outputs.build == 'true' || steps.scope.outputs.godot_checks == 'true'
+        if: steps.build_mode.outputs.build == 'true' || steps.scope.outputs.wardrobe_model == 'true'
         uses: actions/cache@v4
         with:
           path: source/build/model-tools
           key: wardrobe-model-tools-${{ runner.os }}-trimesh-4.11.1-v1
 
       - name: Generate and validate operable wardrobe model
-        if: steps.build_mode.outputs.build == 'true' || steps.scope.outputs.godot_checks == 'true'
+        if: steps.build_mode.outputs.build == 'true' || steps.scope.outputs.wardrobe_model == 'true'
         working-directory: source
         run: |
           set -euo pipefail
