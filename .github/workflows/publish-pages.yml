@@ -47,7 +47,38 @@ jobs:
             echo "run_id=$run_id" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Download the exact validated Pages artifact
+      - name: Download the exact successful private-source revision marker
+        uses: actions/download-artifact@v4
+        with:
+          name: null-room-source-validation-marker
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ steps.source-run.outputs.run_id }}
+          path: source-validation
+
+      - name: Resolve the tested private-source commit
+        id: validated-source
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s source-validation/source-validation-sha.txt
+          source_sha="$(tr -d '\r\n' < source-validation/source-validation-sha.txt)"
+          if ! [[ "$source_sha" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::The source validation marker is not a full Git commit SHA."
+            exit 1
+          fi
+          echo "sha=$source_sha" >> "$GITHUB_OUTPUT"
+          echo "Publishing the source revision that passed the game tests: $source_sha"
+
+      - name: Check out the exact tested private source
+        uses: actions/checkout@v4
+        with:
+          repository: elizuchith362-create/NULL_ROOM
+          ref: ${{ steps.validated-source.outputs.sha }}
+          token: ${{ secrets.NULL_ROOM_SOURCE_READ_TOKEN }}
+          path: source
+          fetch-depth: 1
+
+      - name: Download the exact validated Godot Web Pages artifact
         uses: actions/download-artifact@v4
         with:
           name: github-pages
@@ -55,23 +86,66 @@ jobs:
           run-id: ${{ steps.source-run.outputs.run_id }}
           path: pages-download
 
-      - name: Unpack and verify the website root
+      - name: Assemble the intended website layout
         shell: bash
         run: |
           set -euo pipefail
           test -s pages-download/artifact.tar
-          mkdir -p site
-          tar -xf pages-download/artifact.tar -C site
+          mkdir -p godot-export site/godot
+          tar -xf pages-download/artifact.tar -C godot-export
+
+          # The Pages root must be the real HTML title/menu shell. The Godot
+          # Web export belongs underneath /godot/ and is loaded by that shell
+          # in a same-origin iframe.
           for file in index.html index.js index.wasm index.pck; do
-            test -s "site/$file" || {
-              echo "::error::Pages artifact is missing $file at the website root."
+            test -s "godot-export/$file" || {
+              echo "::error::Validated Godot export is missing $file."
               exit 1
             }
           done
-          echo "Verified root files:"
-          ls -lh site
 
-      - name: Upload verified website root
+          cp -a godot-export/. site/godot/
+          for file in \
+            index.html \
+            title-background.webp \
+            dark_ruins_v4.html \
+            bedroom_scene.png \
+            bedroom_scene_lights_off.png \
+            hallway_scene.png \
+            kitchen_scene.png \
+            kitchen_fridge_open.png; do
+            test -s "source/$file" || {
+              echo "::error::The title shell requires missing source asset: $file"
+              exit 1
+            }
+            cp "source/$file" "site/$file"
+          done
+
+          test -s source/godot/nullroom_godot_host.js
+          cp source/godot/nullroom_godot_host.js site/godot/nullroom_godot_host.js
+          touch site/.nojekyll
+
+          # Fail closed if the title shell and Godot iframe paths drift apart.
+          grep -Fq 'id="titleScreen"' site/index.html
+          grep -Fq "exportUrl: 'godot/index.html'" site/godot/nullroom_godot_host.js
+          grep -Fq 'window.top !== window.self' site/godot/index.html
+
+          for file in \
+            index.html title-background.webp dark_ruins_v4.html \
+            bedroom_scene.png bedroom_scene_lights_off.png \
+            hallway_scene.png kitchen_scene.png kitchen_fridge_open.png \
+            godot/index.html godot/index.js godot/index.wasm godot/index.pck \
+            godot/nullroom_godot_host.js; do
+            test -s "site/$file" || {
+              echo "::error::Assembled Pages site is missing $file."
+              exit 1
+            }
+          done
+
+          echo "Verified title-shell root and nested Godot Web export:"
+          find site -maxdepth 2 -type f -printf '%P %s bytes\n' | sort
+
+      - name: Upload the complete website with the title shell at the root
         uses: actions/upload-pages-artifact@v3
         with:
           path: site
@@ -92,6 +166,6 @@ jobs:
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Deploy to the official GitHub Pages environment
+      - name: Deploy the complete NULL ROOM site
         id: deployment
         uses: actions/deploy-pages@v4
