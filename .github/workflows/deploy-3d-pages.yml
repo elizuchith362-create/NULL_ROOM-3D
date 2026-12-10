@@ -112,6 +112,9 @@ jobs:
                   tests/game/title-screen.spec.js|index.html|title-background.webp)
                     TITLE_BROWSER=true
                     ;;
+                  dark_ruins_v4.html)
+                    add_unique BROWSER_SPECS tests/game/main-world-interactions.spec.js
+                    ;;
                   tests/game/*.spec.js)
                     add_unique BROWSER_SPECS "$path"
                     ;;
