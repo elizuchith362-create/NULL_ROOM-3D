@@ -32,7 +32,6 @@ jobs:
         env:
           SOURCE_TOKEN: ${{ secrets.NULL_ROOM_SOURCE_READ_TOKEN }}
         run: |
-        working-directory: source
           if [ -z "${SOURCE_TOKEN}" ]; then
             echo "::error::Add the NULL_ROOM_SOURCE_READ_TOKEN Actions secret to this repository. It must have Contents: Read access to the private NULL_ROOM repository."
             exit 1
