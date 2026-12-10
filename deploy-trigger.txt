@@ -1,2 +1,2 @@
-Trigger the dedicated 3D Pages pipeline after mobile touch hitbox and legacy iframe test fixes.
-The workflow compares private-source changes against source-validated-sha.txt and runs only mapped tests.
+Revalidate only changed mobile touch and embedded legacy iframe behavior.
+The run compares all unvalidated private-source changes against source-validated-sha.txt.
