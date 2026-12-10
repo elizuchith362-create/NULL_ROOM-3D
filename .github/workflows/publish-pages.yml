@@ -12,18 +12,12 @@ on:
     paths:
       - pages-deploy-trigger.txt
 
-permissions:
-  actions: read
-  contents: read
-  pages: write
-  id-token: write
-
 concurrency:
   group: null-room-pages-production
   cancel-in-progress: true
 
 jobs:
-  deploy:
+  prepare-pages:
     if: >-
       (github.event_name == 'workflow_run' &&
        github.event.workflow_run.conclusion == 'success' &&
@@ -31,14 +25,11 @@ jobs:
       github.event_name == 'push'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      actions: read
+      contents: read
 
     steps:
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
-
       - name: Select the already-validated source run
         id: source-run
         shell: bash
@@ -47,10 +38,8 @@ jobs:
           if [ "${GITHUB_EVENT_NAME}" = "workflow_run" ]; then
             echo "run_id=${{ github.event.workflow_run.id }}" >> "$GITHUB_OUTPUT"
           else
-            # Initial recovery deployment: this is the exact successful run
-            # whose Pages artifact was inspected and confirmed to contain the
-            # complete Godot Web export.
-            echo "run_id=48604927988" >> "$GITHUB_OUTPUT"
+            # Exact source run used for this one-time recovery deployment.
+            echo "run_id=48608235927" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Download the exact validated Pages artifact
@@ -81,6 +70,21 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: site
+
+  deploy:
+    needs: prepare-pages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
 
       - name: Deploy to the official GitHub Pages environment
         id: deployment
