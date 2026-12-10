@@ -1,5 +1,5 @@
-Trigger targeted NULL_ROOM 3D validation after forest transform and window axis assertions were corrected.
+Trigger targeted NULL_ROOM 3D validation after woodland distribution and glass hotspot alignment changes.
 Private source: elizuchith362-create/NULL_ROOM
 Source branch: release/3d-latest
-Validated source revision: 3bb04964b5bb6d0fe78173faea656f6f60f2f187
-Scope: corrected row-major MultiMesh origin inspection and measured window aperture axis/tolerance.
+Validated source revision: d72af9f9a6ca27bf72a1d4d85bd6fad2673f5212
+Scope: 130-tree central-view density, 260 shrubs, 145 understory, 10,500 grass, pane hotspot geometry.
