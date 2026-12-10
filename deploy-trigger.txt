@@ -1,6 +1,3 @@
-Trigger Pages publication with the release-specific deployment environment.
-Private source: elizuchith362-create/NULL_ROOM
-Source branch: release/3d-latest
-Last fully validated source revision: f187c0564553ddc90d558beb136b06eb6e3805d0
-Validation evidence: Run 48584862371 game-tests passed, including the computer seating/standing flow and all impacted regressions.
-The publication runs on the same test runner and targets the null-room-pages environment so release/3d-latest is not blocked by github-pages default-branch restrictions.
+Validate the production Pages publishing handoff.
+The release workflow runs impacted tests, exports/reuses the Web build, and uploads a github-pages artifact only.
+The default-branch publish-pages workflow owns the official github-pages environment and deploys the exact artifact after a successful release workflow_run.
