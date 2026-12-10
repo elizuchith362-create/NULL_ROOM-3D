@@ -1,7 +1,7 @@
 Trigger NULL ROOM 3D regression validation after refining the public-main integration.
 Private source: elizuchith362-create/NULL_ROOM
 Source branch: release/3d-latest
-Validated source revision: 33f6c129481e1dd93e96d5e4ed00e271d300c6aa
+Validated source revision: 575ec22f3817f9aafbc86bd4599bebf59554091e
 Public upstream: elizuchith362-create/NULL_ROOM-public
 Public main revision: afc7cf0029d52e5db52154c5d8ef0810c1278933
-Follow-up: six scoped Godot smoke checks passed; the first watermark write raced with workflow maintenance commits and was rejected. Watermark persistence is now retry-safe and fail-open. Re-run export plus the three affected browser specs, with Escape/stand/stow diagnostics.
+Follow-up: fix duplicate curtain telemetry predicate (ack validates toggle; poll validates only visual cloth completion); guard legacy iframe test API against uninitialized arrays; add per-spec browser cache and seed live-gameplay from its proven 33f6 pass. Run computer iframe + main-world integration only; do not repeat unchanged live gameplay or Godot smoke.
