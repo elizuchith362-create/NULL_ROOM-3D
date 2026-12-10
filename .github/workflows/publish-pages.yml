@@ -138,6 +138,45 @@ jobs:
           test -s source/godot/furniture-editor.js
           cp source/godot/nullroom_godot_host.js site/godot/nullroom_godot_host.js
           cp source/godot/furniture-editor.js site/godot/furniture-editor.js
+
+          python3 - <<'PY'
+          import json
+          import re
+          from pathlib import Path
+
+          root = Path("site")
+          manifest = json.loads((root / "godot/null-room-build.json").read_text())
+          build_id = manifest["build_id"]
+          html_path = root / "index.html"
+          html = html_path.read_text(encoding="utf-8")
+          for filename in ("nullroom_godot_host.js", "furniture-editor.js"):
+              pattern = re.compile(
+                  r'<script\\s+src=(["\\'])godot/' + re.escape(filename)
+                  + r'(?:\\?v=[^"\\']*)?\\1></script>'
+              )
+              html, count = pattern.subn(
+                  '<script src="godot/' + filename + '?v=' + build_id + '"></script>',
+                  html,
+                  count=1,
+              )
+              if count != 1:
+                  raise SystemExit("Could not version title-shell script: " + filename)
+          marker = '<meta name="nullroom-build" content="' + build_id + '">'
+          if '<meta name="nullroom-build"' in html:
+              html = re.sub(
+                  r'<meta name="nullroom-build" content="[^"]*">',
+                  marker,
+                  html,
+                  count=1,
+              )
+          elif "</head>" in html:
+              html = html.replace("</head>", marker + "\\n</head>", 1)
+          else:
+              raise SystemExit("Title shell has no closing head tag")
+          html_path.write_text(html, encoding="utf-8")
+          print("Versioned title-shell host/editor scripts for Godot build " + build_id)
+          PY
+
           touch site/.nojekyll
 
           # Fail closed if the title shell and Godot iframe paths drift apart.
