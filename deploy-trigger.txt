@@ -3,3 +3,4 @@ The release workflow runs impacted tests, exports/reuses the Web build, and uplo
 The default-branch publish-pages workflow owns the official github-pages environment and deploys the exact artifact after a successful release workflow_run.
 Repackage the validated site with the HTML title shell at the project root and Godot Web export under /godot/.
 Sync the latest integrated public 3D source; run impacted Godot, dialogue, lighting, floor, exterior and browser regressions before republishing the versioned Web export.
+Re-run the bedside lamp startup regression after enforcing the final powered-on light state.
