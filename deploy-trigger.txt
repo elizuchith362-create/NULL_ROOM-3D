@@ -1,7 +1,7 @@
 Trigger NULL ROOM 3D regression validation after refining the public-main integration.
 Private source: elizuchith362-create/NULL_ROOM
 Source branch: release/3d-latest
-Validated source revision: 783b4c52fff8ddc28b244198136fd444d1baf010
+Validated source revision: 84c380cb30ae3c31aab2e6d92fce860222b33e65
 Public upstream: elizuchith362-create/NULL_ROOM-public
 Public main revision: afc7cf0029d52e5db52154c5d8ef0810c1278933
-Follow-up: Incremental CI audit: avoid running the full browser/Godot suites for Web export preset and host-bridge files; run focused export launch checks and the related legacy/room interaction specs. Removed untouched audio-footstep and player-character smoke tests from this change's selection. Curtain checks now separate authoritative command acknowledgement from visual animation completion.
+Follow-up: CI audit pass: run only impacted smoke/specs; focused export configuration checks; corrected curtain animation assertion and syntax. Playwright test collection now runs before expensive Godot import/build to catch malformed specs early.
