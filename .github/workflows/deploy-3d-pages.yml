@@ -208,7 +208,7 @@ jobs:
           # do not re-run unchanged Godot smoke tests on the next attempt.
           GODOT_BASE_FILE="../source-godot-validated-sha.txt"
           if [ "${GITHUB_EVENT_NAME}" = "push" ] && [ -s "$GODOT_BASE_FILE" ]; then
-            GODOT_BASE="$(tr -d '\\r\\n' < "$GODOT_BASE_FILE")"
+            GODOT_BASE="$(tr -d '\r\n' < "$GODOT_BASE_FILE")"
             if [ -n "$GODOT_BASE" ] && git cat-file -e "${GODOT_BASE}^{commit}" 2>/dev/null; then
               GODOT_CHECKS=false
               FULL_GODOT=false
@@ -216,7 +216,7 @@ jobs:
               GODOT_TESTS=""
               GODOT_CHANGED="$(git diff --name-only "$GODOT_BASE" HEAD)"
               echo "Godot-only changes since last passing smoke revision ($GODOT_BASE):"
-              printf '%s\\n' "$GODOT_CHANGED"
+              printf '%s\n' "$GODOT_CHANGED"
               while IFS= read -r path; do
                 [ -n "$path" ] || continue
                 case "$path" in
@@ -519,7 +519,7 @@ jobs:
             echo "Godot smoke checks are already recorded at $source_sha"
             exit 0
           fi
-          printf '%s\\n' "$source_sha" > source-godot-validated-sha.txt
+          printf '%s\n' "$source_sha" > source-godot-validated-sha.txt
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add source-godot-validated-sha.txt
