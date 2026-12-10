@@ -108,9 +108,11 @@ jobs:
                     add_unique BROWSER_SPECS tests/game/main-world-interactions.spec.js
                     ;;
                   .github/workflows/main_world.tscn)
-                    # This scene delta updates the mirror reflection volume/mask.
+                    # Scene updates cover the mirror probe and the adjusted window aperture.
                     GODOT_CHECKS=true
                     add_unique GODOT_TESTS mirror_reflection_smoke
+                    add_unique GODOT_TESTS window_interaction_touch_smoke
+                    add_unique GODOT_TESTS window_exterior_smoke
                     ;;
                   .github/workflows/window_exterior.gd)
                     # Forest geometry and MultiMesh buffer contract have their own smoke test.
