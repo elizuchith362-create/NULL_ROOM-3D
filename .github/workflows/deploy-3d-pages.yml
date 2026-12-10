@@ -70,7 +70,7 @@ jobs:
             esac
           }
 
-          ALL_GODOT_TESTS="crt_screen_smoke imported_furniture_smoke audio_footstep_smoke mobile_multitouch_smoke player_character_smoke imported_bedroom_furniture_smoke imported_wardrobe_curtains_smoke cjk_font_smoke mobile_interaction_priority_smoke lighting_smoke"
+          ALL_GODOT_TESTS="crt_screen_smoke imported_furniture_smoke audio_footstep_smoke mobile_multitouch_smoke player_character_smoke imported_bedroom_furniture_smoke imported_wardrobe_curtains_smoke cjk_font_smoke mobile_interaction_priority_smoke lighting_smoke mirror_reflection_smoke window_interaction_touch_smoke window_exterior_smoke"
 
           if [ "${GITHUB_EVENT_NAME}" != "push" ]; then
             # Manual runs and pull requests remain the deliberate full-validation path.
@@ -98,11 +98,24 @@ jobs:
                   .github/workflows/deploy-pages.yml|.github/workflows/snapshot-sync.yml|.github/workflows/game-tests.yml)
                     ;;
                   .github/workflows/main_world.gd)
-                    # Main-world touch routing maps to the mobile interaction smoke
-                    # test and its real browser touch lifecycle spec only.
+                    # Main-world updates include touch routing, mirror projection,
+                    # independent curtain/glass targets and interaction queueing.
                     GODOT_CHECKS=true
                     add_unique GODOT_TESTS mobile_interaction_priority_smoke
+                    add_unique GODOT_TESTS mirror_reflection_smoke
+                    add_unique GODOT_TESTS window_interaction_touch_smoke
                     add_unique BROWSER_SPECS tests/game/live-gameplay.spec.js
+                    add_unique BROWSER_SPECS tests/game/main-world-interactions.spec.js
+                    ;;
+                  .github/workflows/main_world.tscn)
+                    # This scene delta updates the mirror reflection volume/mask.
+                    GODOT_CHECKS=true
+                    add_unique GODOT_TESTS mirror_reflection_smoke
+                    ;;
+                  .github/workflows/window_exterior.gd)
+                    # Forest geometry and MultiMesh buffer contract have their own smoke test.
+                    GODOT_CHECKS=true
+                    add_unique GODOT_TESTS window_exterior_smoke
                     ;;
                   .github/workflows/tests/godot/*.gd)
                     GODOT_CHECKS=true
@@ -131,7 +144,7 @@ jobs:
                     GODOT_CHECKS=true
                     add_unique GODOT_TESTS cjk_font_smoke
                     ;;
-                  .github/workflows/main_world.tscn|.github/workflows/project.godot|.github/workflows/addons/*)
+                  .github/workflows/project.godot|.github/workflows/addons/*)
                     GODOT_CHECKS=true
                     FULL_GODOT=true
                     FULL_BROWSER=true
