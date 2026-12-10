@@ -1,0 +1,3 @@
+Initial recovery deployment.
+Deploy the exact validated Pages artifact from Run 52 (48604927988) through the official github-pages environment from the repository default branch.
+After this recovery, successful release/3d-latest test runs are published automatically by the workflow_run trigger in .github/workflows/publish-pages.yml.
