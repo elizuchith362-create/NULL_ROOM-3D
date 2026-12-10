@@ -47,27 +47,26 @@ jobs:
             echo "run_id=$run_id" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Download the exact successful private-source revision marker
-        uses: actions/download-artifact@v4
+      - name: Check out the successful validation revision marker
+        uses: actions/checkout@v4
         with:
-          name: null-room-source-validation-marker
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          run-id: ${{ steps.source-run.outputs.run_id }}
-          path: source-validation
+          ref: release/3d-latest
+          path: controller
+          fetch-depth: 1
 
       - name: Resolve the tested private-source commit
         id: validated-source
         shell: bash
         run: |
           set -euo pipefail
-          test -s source-validation/source-validation-sha.txt
-          source_sha="$(tr -d '\r\n' < source-validation/source-validation-sha.txt)"
+          test -s controller/source-validated-sha.txt
+          source_sha="$(tr -d '\r\n' < controller/source-validated-sha.txt)"
           if ! [[ "$source_sha" =~ ^[0-9a-f]{40}$ ]]; then
-            echo "::error::The source validation marker is not a full Git commit SHA."
+            echo "::error::The controller's source validation marker is not a full Git commit SHA."
             exit 1
           fi
           echo "sha=$source_sha" >> "$GITHUB_OUTPUT"
-          echo "Publishing the source revision that passed the game tests: $source_sha"
+          echo "Publishing the private-source revision recorded after successful validation: $source_sha"
 
       - name: Check out the exact tested private source
         uses: actions/checkout@v4
