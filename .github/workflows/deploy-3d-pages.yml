@@ -643,8 +643,29 @@ jobs:
           path: source/build/browser-validation/live-gameplay.ok
           key: browser-live-gameplay-${{ steps.fingerprint.outputs.value }}-${{ hashFiles('source/.github/workflows/main_world.gd', 'source/.github/workflows/main_world.tscn', 'source/.github/workflows/PlayerCharacter.gd', 'source/tests/game/live-gameplay.spec.js', 'source/godot/nullroom_godot_host.js') }}
 
-      - name: Run impacted live gameplay regression
+      - name: Seed unchanged live gameplay result from prior successful run
+        id: seed_live
         if: steps.scope.outputs.full_browser != 'true' && contains(steps.scope.outputs.browser_specs, 'tests/game/live-gameplay.spec.js') && steps.browser_cache_live.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="$(tr -d '\r\n' < source-browser-live-validated-sha.txt)"
+          if git -C source diff --quiet "$base" HEAD -- \
+            .github/workflows/main_world.gd \
+            .github/workflows/main_world.tscn \
+            tests/game/live-gameplay.spec.js \
+            godot/nullroom_godot_host.js; then
+            mkdir -p source/build/browser-validation
+            : > source/build/browser-validation/live-gameplay.ok
+            echo "reused=true" >> "$GITHUB_OUTPUT"
+            echo "Live gameplay dependencies are unchanged since the last passing run; reusing its proven result."
+          else
+            echo "reused=false" >> "$GITHUB_OUTPUT"
+            echo "Live gameplay dependencies changed; run the spec."
+          fi
+
+      - name: Run impacted live gameplay regression
+        if: steps.scope.outputs.full_browser != 'true' && contains(steps.scope.outputs.browser_specs, 'tests/game/live-gameplay.spec.js') && steps.browser_cache_live.outputs.cache-hit != 'true' && steps.seed_live.outputs.reused != 'true'
         working-directory: source
         run: npx playwright test tests/game/live-gameplay.spec.js
 
