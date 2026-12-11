@@ -5,3 +5,4 @@ Repackage the validated site with the HTML title shell at the project root and G
 Sync the latest integrated public 3D source; run impacted Godot, dialogue, lighting, floor, exterior and browser regressions before republishing the versioned Web export.
 Re-run the bedside lamp startup regression after enforcing the final powered-on light state.
 Re-run browser regressions after fixing clock autoplay, updating startup text assertion, and adding curtain E2E diagnostics.
+Synchronize the other AI main updates while retaining private lamp initialization and curtain E2E diagnostics; verify clock audio and current title copy.
